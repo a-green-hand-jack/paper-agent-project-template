@@ -93,13 +93,45 @@ claim-critical method or result figure.
 - A schematic concept draft: text-to-image tools may help, but the final labels
   and structure are redrawn and checked.
 
+## Multi-Panel Data Figure Geometry and Typography
+
+Apply these layout rules to every multi-panel quantitative figure (for example,
+per-task score bars alongside a pairwise judgment matrix and a cost or ablation
+panel):
+
+- **Equal boxes and collinear baselines.** Sibling subplots in the same row (or
+  column) must share identical `[bottom, height]` (or `[left, width]`) axes
+  boxes, balanced panel widths, and strictly collinear subplot title baselines
+  and bottom (or left) axis baselines. Never call `xaxis.tick_top()` on one
+  panel when it lifts that panel's title baseline above its siblings.
+- **Matrix orientation for narrow-tall comparisons.** When a judgment or metric
+  matrix compares many long-named items (such as 8–10 multi-word task or run
+  names) against a few short criteria (such as 4–5 metric abbreviations plus a
+  total), transpose the matrix so the long-named items sit along the horizontal
+  axis in the same order as an adjacent per-task panel, the short criteria sit
+  on the vertical axis, and row summaries (such as `W–T–L`) sit on a right-side
+  secondary axis (`twinx`).
+- **Standard abbreviations on interior category axes.** In side-by-side panels,
+  use the paper's defined standard abbreviations on interior category axes
+  (stating the full names in the caption) so long method names do not consume
+  the panel width or compress data bars.
+- **Typography hierarchy, casing and self-contained legends.** Keep a clear
+  three-level font-size hierarchy with breathing room around annotations so
+  labels never collide with spines or adjacent panels. Keep generic module and
+  role nouns lowercase (capitalizing only proper system names). Every color,
+  marker shape, line style and cell symbol must be explained in both the
+  in-figure legend and the caption.
+
 ## Quality Gates
 
 A figure is not done until:
 
 - the claim and the data match;
 - fonts, line widths, marker sizes and colors are legible at final paper size;
-- legends and labels do not crowd or mislead;
+- sibling panels in multi-panel figures share equal axes boxes, collinear
+  titles and axis baselines, and zero label collisions across panels;
+- legends and labels do not crowd or mislead, and every color, marker, line
+  style and cell symbol is explained in both the legend and the caption;
 - the figure fills its allotted area densely, without large empty margins or
   sparse panels, and is placed at the full column or text width;
 - in the compiled PDF at fit-page-height, the axes, ticks, legends,

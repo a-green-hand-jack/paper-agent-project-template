@@ -3,22 +3,17 @@
 本文件只描述当前发布；历史版本保留在各自的标签里（例如 `git show v0.7.1:RELEASE_NOTES.md`）。
 基于本模板创建的论文维护自己的发布说明，不复制此历史。
 
-## v0.12.0 — 2026-12-02
+## v0.13.0 — 2026-12-02
 
-同步上游 `coding-agent-project-template` `v0.1.39` → `v0.1.47`，更新共享脚本、共享工作流技能与 CI 工作流，保留论文模板自己的表单、README 与写作配置。
+吸收下游 `ResearchWorld_paper` 的三条反馈（#269、#270、#271）：补齐多面板数据图等盒共线与图例自包含规范、扩展渲染页版面测量脚本与多构建栏底检查、补充实验章节写作与正文—附录一一对应审查规则。
 
-- **分支与 worktree 脚本增强（上游 v0.1.40–v0.1.47）。** `init-branches.sh` 与 `diagnose-environment.sh` 支持
-  `BRANCH_MODEL_REMOTE` / `BRANCH_MODEL_BRANCH` 自定义目标；`teardown-worktree.sh` 支持可选的
-  `.agents/scripts/project/teardown-project.sh` 退场前置钩子；`new-agent-prompt.sh` 支持 `--worktree`；
-  `upgrade-template.sh` 与 `setup-worktree.sh` 同步至 v0.1.47。
-- **写作草稿工具与技能更新。** 新增共享脚本 `.agents/scripts/shared/writing.py`；同步
-  `development-writing`、`engineering-change`、`issue-workflow`、`release-doc-audit`、`template-adoption`、
-  `template-feedback`、`template-upgrade` 与 `worktree-lifecycle` 尾节以上的共享正文，以及
-  `.github/workflows/template-check.yml`。
-- **路径检查与自测同步。** `.agents/scripts/project/check-development-paths.allow` 为可选的
-  `teardown-project.sh` 钩子补充豁免；`.agents/tests/shared/test_agent_content.py` 适配参数化后的分支检查文案。
-- **有意保留的本地决定。** 沿用本模板现有的 `README.md`、`.github/ISSUE_TEMPLATE/{bug,feature}.yml` 与
-  `.github/PULL_REQUEST_TEMPLATE.md`；未启用 Discussions 表单与 `writing:` 块，可选写作模板留待具体项目按需采纳。
+- **多面板数据图几何与视觉检查（#269）。** `paper-figures` 与 `scientific-figure-workflow` 增加多面板数据图规范：同行/同列兄弟子图等盒且标题与坐标轴基线共线（禁止单侧混用 `xaxis.tick_top()` 顶升标题）、窄高判定矩阵转置（长任务名放横轴、短准则放纵轴、行汇总放右侧 `twinx`）、内部面板类别轴用标准简写并在图注写明全称、三层字号梯度与通用角色名词小写、图内图例与图注自包含。`post-build-visual-inspection` 第 2 条补充整页检查多面板等盒、共线与零碰撞。
+- **渲染页版面测量扩展与多构建检查（#270）。** `.agents/scripts/shared/paper-build/page_measure.py`：
+  - `last-lines` 默认同时检查双栏正文与通栏跨越块（`span`，如 `figure*`/`table*` 图注）；新增 `--blocks` 选项检查缩进列表项末行（低于阈值或单字成行）及小字号（5.5–7.75 pt）多行表格单元格的单字/连字符碎片/`< 0.30` 末行，并豁免原样复现的源码/提示词框；
+  - `column-gaps` 新增 `--pair-limit` 选项报告正文非末页左右栏底高度差超限的页码；
+  - `post-build-visual-inspection` 与 `paper-writing` 补充窄多行表格列统一使用 `>{\raggedright\arraybackslash}p{...}`（或 `X`）、禁止列表项与多行表元单字末行，以及 `column-gaps` 需同时在 `blind.pdf` 与 `main.pdf`（或 `submission.pdf`）上运行。
+- **实验章节写作与正文—附录一一对应核验（#271）。** `paper-writing` 补充四条实验与交叉引用规范（自定义评测器/优化器方法学文献锚定、主文硬件与价格中立开销口径且美元折算入附录、主文图表编号严格单调且仅按章节号引用附录、紧凑汇总符号首次拼写全称与交叉验证主文通用化表述）；`paper-review` / `manuscript-consistency-review` 增加正文修订后的正文—附录一一对应核验项。
+- **CI TeX Live 缓存与单次安装优化。** `.github/workflows/paper-check.yml` 通过 `actions/cache@v4` 缓存 `~/.cache/apt-archives` 的 TeX Live `.deb` 包，并将 `paper-only` 自包含构建检查并入 `check` job，避免双份重复下载安装。
 
 ### Adoption states
 
@@ -31,14 +26,9 @@
 | existing bibliography, migrated ledger | `identity`, `leftovers`, `pages`, `references` |
 | venue kit | `identity`, `leftovers`, `pages` |
 
-### Upgrading a paper from v0.11.0
+### Upgrading a paper from v0.12.0
 
-1. 按 `template-upgrade` 规程取得 `v0.12.0` 的完整命令目录并执行升级（或先加 `--check` 预览）：
-   `bash .agents/scripts/shared/upgrade-template.sh v0.12.0`。
-2. 如 `.agents/scripts/project/check-development-paths.allow` 有本地改动并发生冲突，保留本地条目并补入三行
-   `.agents/scripts/project/teardown-project.sh` 豁免（若本项目未创建该可选钩子）。
-3. 运行 `bash .agents/scripts/shared/check-development.sh`、`bash .agents/scripts/shared/check-shells.sh`
-   与 `make check`。
+**Command only.** 运行 `bash .agents/scripts/shared/upgrade-template.sh v0.13.0` 即可同步全部共享技能、记录与 `page_measure.py` 扩展（新增 `--blocks` 与 `--pair-limit` 向后兼容）；随后运行 `make check`。
 
 ## Starting from this template
 

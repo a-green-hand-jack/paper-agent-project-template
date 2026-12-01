@@ -47,11 +47,25 @@ jobs:
             fi
           done
 
+      - name: Cache TeX apt archives
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: apt-tex-${{ runner.os }}-${{ hashFiles('.github/workflows/paper-check.yml') }}
+          restore-keys: |
+            apt-tex-${{ runner.os }}-
+
       - name: Install TeX, PDF text tools and development checker dependencies
         timeout-minutes: 18
         run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.cache/apt-archives/partial"
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get \
+            -o Dir::Cache::archives="$HOME/.cache/apt-archives" \
+            -o APT::Keep-Downloaded-Packages=true \
+            -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+            install -y --no-install-recommends \
             cm-super \
             latexmk \
             poppler-utils \
@@ -69,6 +83,8 @@ jobs:
             texlive-bibtex-extra \
             latex-cjk-common \
             latex-cjk-chinese
+          sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/apt-archives"
+          rm -f "$HOME/.cache/apt-archives/lock"
 
       - name: Initialize worktree state
         run: bash .agents/scripts/shared/setup-worktree.sh
@@ -78,6 +94,19 @@ jobs:
 
       - name: Build the submission form
         run: make submission
+
+      - name: Build every form with only paper/ present
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/paper-only"
+          cp -a paper "$RUNNER_TEMP/paper-only/paper"
+          test ! -e "$RUNNER_TEMP/paper-only/.agents"
+          test ! -e "$RUNNER_TEMP/paper-only/.project"
+          cd "$RUNNER_TEMP/paper-only/paper"
+          for job in main blind submission; do
+            make "$job"
+            test -s "build/$job.pdf"
+          done
 
       - name: Run the template's own tests
         if: hashFiles('.agents/tests/project/test_template_*.py') != ''
@@ -100,69 +129,3 @@ jobs:
         run: |
           git diff --exit-code
           test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
-
-  paper-only:
-    name: paper-only
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout the validated head
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: Copy paper/ alone into an empty directory
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/paper-only"
-          cp -a paper "$RUNNER_TEMP/paper-only/paper"
-          test ! -e "$RUNNER_TEMP/paper-only/.agents"
-          test ! -e "$RUNNER_TEMP/paper-only/.project"
-
-      - name: Check the Ubuntu package mirrors resolve
-        timeout-minutes: 3
-        run: |
-          set -euo pipefail
-          for host in archive.ubuntu.com security.ubuntu.com azure.archive.ubuntu.com; do
-            resolved=false
-            for attempt in 1 2 3; do
-              if timeout 10 getent hosts "$host" >/dev/null; then
-                resolved=true
-                break
-              fi
-              sleep 5
-            done
-            if [ "$resolved" != true ]; then
-              echo "::error::cannot resolve $host; the runner's network/DNS failed, rerun the failed jobs"
-              exit 1
-            fi
-          done
-
-      - name: Install TeX
-        timeout-minutes: 18
-        run: |
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
-            cm-super \
-            latexmk \
-            texlive-latex-base \
-            texlive-latex-recommended \
-            texlive-latex-extra \
-            texlive-fonts-recommended \
-            texlive-fonts-extra \
-            tex-gyre \
-            texlive-plain-generic \
-            texlive-pictures \
-            texlive-science \
-            texlive-bibtex-extra \
-            latex-cjk-common \
-            latex-cjk-chinese
-
-      - name: Build every form with only paper/ present
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/paper-only/paper"
-          for job in main blind submission; do
-            make "$job"
-            test -s "build/$job.pdf"
-          done

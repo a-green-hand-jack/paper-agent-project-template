@@ -100,6 +100,59 @@ class PageMeasureTest(unittest.TestCase):
                 encoding="utf-8")
             self.assertEqual(measure.aux_pages(aux), (9, 11))
 
+    def test_spanning_caption_short_last_line_is_listed(self) -> None:
+        rows = [
+            line(60, spaced(50, 550, 14, 3)),
+            line(72, [(50, 115, "short"), (118, 160, "tail.")]),
+        ]
+        for i in range(25):
+            rows.append(line(100 + 12 * i, spaced(50, 290, 8, 3)))
+            rows.append(line(100 + 12 * i, spaced(310, 550, 8, 3)))
+        pages = measure.parse(document([page(rows)]), 1)
+        measure.assign_columns(pages, None)
+        body_lines = measure.body(pages)
+        spans, consumed = measure.span_last_lines(pages, body_lines, 0.33)
+        self.assertEqual([item[0].text for item in spans], ["short tail."])
+        self.assertIn(id(spans[0][0]), consumed)
+        self.assertLess(spans[0][1], 0.33)
+
+    def test_indented_list_short_and_single_word_tails_are_listed(self) -> None:
+        rows = [line(100 + 12 * i, spaced(50, 290, 8, 3)) for i in range(10)]
+        rows += [line(100 + 12 * i, spaced(310, 550, 8, 3)) for i in range(10)]
+        rows.append(line(240, spaced(70, 290, 7, 3)))
+        rows.append(line(252, [(70, 110, "rounds).")]))
+        rows.append(line(276, spaced(70, 290, 7, 3)))
+        rows.append(line(288, [(70, 100, "two"), (103, 125, "words")]))
+        found = measure.indented_list_last_lines(self.lines(document([page(rows)]), 2), 0.33)
+        self.assertEqual([(item[0].text, item[2]) for item in found], [
+            ("rounds).", "single-word list tail"),
+            ("two words", "short list tail"),
+        ])
+
+    def test_small_font_table_cell_tails_are_listed(self) -> None:
+        rows = [
+            line(100, [(50, 90, "Alpha"), (93, 130, "beta"), (133, 175, "gamma"),
+                       (220, 260, "Check"), (263, 305, "consis-")], height=6.5),
+            line(108, [(50, 85, "paper"),
+                       (220, 255, "tency)")], height=6.5),
+            line(130, [(50, 90, "Long"), (93, 135, "entry"), (138, 180, "text")], height=6.5),
+            line(138, [(50, 70, "a"), (73, 88, "b")], height=6.5),
+        ]
+        pages = measure.parse(document([page(rows)]), 1)
+        found = measure.table_cell_last_lines(pages)
+        self.assertEqual([(item[2], item[3]) for item in found], [
+            ("single-word cell tail", "paper"),
+            ("hyphenated cell tail", "tency)"),
+            ("short cell tail", "a b"),
+        ])
+
+    def test_column_pair_gaps_flags_non_last_pages(self) -> None:
+        xml = document([two_columns(40, 40), two_columns(40, 39), two_columns(40, 10)])
+        found, last = measure.column_pair_gaps(self.lines(xml, 2), 0.65)
+        self.assertEqual(last, 3)
+        self.assertEqual([(p, col) for p, col, _ in found], [(2, 2)])
+        self.assertAlmostEqual(found[0][2], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
