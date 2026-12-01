@@ -56,13 +56,20 @@ example assets or project-specific memory and knowledge.
    authority"), never as an active entry without a file; `template-upgrade`
    keeps it out.
    Decide `.github/workflows/template-check.yml` with the `issue-workflow`
-   `<CI>` slot: adopted when it is `yes`, rejected when it is `no`. Either way
-   fill `<LOCAL_CHECK>` with the project's own check commands; CI only marks the PR.
+   `<CI>` slot: adopted when it is `yes`, rejected when it is `no`. A repository
+   whose Actions cannot start (billing, a spending limit, no minutes left) keeps
+   the file and records `adopted-but-unavailable`: `gh workflow disable
+   template-check.yml` stops the red runs that never began, and `gh workflow
+   enable` restores them later without touching the file. Either way fill
+   `<LOCAL_CHECK>` with the project's own check commands; CI only marks the PR.
    Map the writing conventions (`issue-workflow`, "Writing conventions"): write
    the maintainer's working language and Issue opening sections in the
    registry's `writing:` block, or leave the block out when nothing is
-   declared. Map the template's Issue and PR forms as adopted, or adapted to the
-   declared sections in the repository's own forms.
+   declared.
+   Keep existing GitHub forms or adopt the writing sources as one reviewed
+   set (development-writing, “Draft a record”). Map prompts to local headings and
+   language. With Discussions disabled omit its category forms; otherwise match
+   the destination's category slugs. Keep the existing contact links.
    Map the optional product release skeleton (`pyproject.toml`, `Dockerfile`,
    `install.sh`, `.dockerignore`) as adopted, adapted, preserved or a local
    conflict; never overwrite an existing product build entrypoint.
@@ -134,7 +141,11 @@ example assets or project-specific memory and knowledge.
      additions.
 
    Adopt scripts unchanged and put project-specific setup in the
-   `.agents/scripts/project/setup-project.sh` hook. When that hook creates entries in
+   `.agents/scripts/project/setup-project.sh` hook, and project-specific
+   preconditions for retiring a worktree in
+   `.agents/scripts/project/teardown-project.sh` (it runs before the teardown
+   inspects or copies anything; a non-zero exit stops it). When the setup hook
+   creates entries in
    `.project/`, say in `.agents/scripts/project/migrate-project.rules` how teardown
    migrates each one, one `NAME|ACTION|WHY` line per entry: `copy`, `drop` with
    the reason it may be left behind, or `login` for a link to the canonical
@@ -146,17 +157,32 @@ example assets or project-specific memory and knowledge.
    `shared_with_adaptation` files (`AGENTS.md`, the registry, product skeletons)
    for the repository.
 6. Run the target repository's setup, diagnostics, CLI entrypoints and relevant
-   seam checks. Confirm that product payloads do not include `.agents/`, secrets
+   seam checks. Until the map drops the template's `scope: template` content, its
+   own tests still run: where the template's release tags are absent, as in a
+   repository copied from the template, the comparisons that need them skip
+   instead of failing, so a first push reports real results. Confirm that product payloads do not include `.agents/`, secrets
    or worktree-local state. In a repository that had only `main`, `dev` is
    created by the maintainer with `init-branches.sh` after the adoption merges;
    until then `diagnose-environment.sh` reports the three branch-model checks
-   (local `dev`, `origin/dev`, GitHub default branch) as expected warnings,
+   (local integration branch, selected push destination and GitHub default branch) as expected warnings,
    and they do not fail the adoption.
 7. Report adopted files, adapted files, preserved files, validation evidence and
    unresolved decisions. Leave commit and PR publication to the user's workflow.
 
 The destination repository remains the authority for its product and project
 history; this template supplies a development control plane, not a new product.
+
+## Choose feedback channels
+
+Read the destination README and existing issue chooser. Check the target with
+`gh repo view OWNER/REPO --json url,hasDiscussionsEnabled`. Preserve its
+support links, forms and blank-issue policy. With Discussions enabled, link
+the destination's own Discussions URL from the README and, if desired, add it
+to `contact_links` in `.github/ISSUE_TEMPLATE/config.yml`. Use a concrete
+absolute URL for the chooser. With Discussions off, keep Issues or the local
+support channel discoverable. A fresh copy's upstream template link is named
+for the template; remove or relabel it when adapting. Open the destination
+README and New issue chooser and check where each link goes.
 
 ## Development catalog adoption
 

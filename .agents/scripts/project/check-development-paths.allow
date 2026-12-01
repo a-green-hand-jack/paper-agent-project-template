@@ -8,3 +8,6 @@
 .agents/knowledge/shared/credential-inventory.md	.agents/scripts/probe-credentials.sh	cites the upstream release (v0.1.16) that shipped the script, not a path here
 .agents/knowledge/shared/credential-inventory.md	.agents/tests/test_template_credentials.py	cites the upstream template's test for the same release
 .agents/skills/shared/template-adoption/SKILL.md	DEV.md	the inherited step names the adopted project's DEV.md, which the coding template still ships; a paper reads its check commands from README.md
+.agents/skills/shared/template-adoption/SKILL.md	.agents/scripts/project/teardown-project.sh	optional project teardown hook introduced by upstream v0.1.40; not needed by this template
+.agents/skills/shared/template-upgrade/SKILL.md	.agents/scripts/project/teardown-project.sh	optional project teardown hook introduced by upstream v0.1.40; not needed by this template
+.agents/skills/shared/worktree-lifecycle/SKILL.md	.agents/scripts/project/teardown-project.sh	optional project teardown hook introduced by upstream v0.1.40; not needed by this template

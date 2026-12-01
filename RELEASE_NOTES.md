@@ -3,30 +3,22 @@
 本文件只描述当前发布；历史版本保留在各自的标签里（例如 `git show v0.7.1:RELEASE_NOTES.md`）。
 基于本模板创建的论文维护自己的发布说明，不复制此历史。
 
-## v0.11.0 — 2026-11-16
+## v0.12.0 — 2026-12-02
 
-收下 #261–#264 四条下游反馈：两条写作偏好改为可填槽位，渲染页检查补三类版面失败并附共享测量命令，
-悬空的技能名改正并由检查发现，过时的"标记 superseded"说法改为现行规则。
+同步上游 `coding-agent-project-template` `v0.1.39` → `v0.1.47`，更新共享脚本、共享工作流技能与 CI 工作流，保留论文模板自己的表单、README 与写作配置。
 
-- **写作偏好改为槽位（#261）。** `experiments-argue-for-claims` 与 `writing-exemplar-archive` 改为
-  `shared_with_adaptation`：前者保留"按主张组织、一节一证据一结论"，新增 `CLAIM_NAMING`
-  （`named` 小节写明主张，默认；`implicit` 只陈述事实，主张留在引言）；后者保留"范文是写作模型、
-  不是引文、学到的写成卡片"，新增 `EXEMPLAR_STORE`（默认被忽略的 `.project/artifacts/writing-exemplars/`；
-  也可以是登记在 `policy.root_files` 里的 Git 路径），只是永不进 `paper/`。`paper-writing` 技能与
-  `writing-reference-finder` 改为指向槽位。
-- **渲染页检查补三类失败（#263）。** `post-build-visual-inspection` 第 3 条加入竖直空白被
-  `\flushbottom` 拉伸、标题移栏留空、浮动体相邻或不在首次引用页，以及词距异常行；新槽位
-  `MAX_WORD_SPACE`。新共享命令 `.agents/scripts/shared/paper-build/page_measure.py`（只用标准库与
-  poppler）：`last-lines`、`word-spacing`、`column-gaps`、`section-height`，页范围默认从 blind 构建的
-  `.aux` 读出（正文到 `PaperMainTextEnd`，附录从附录 A 起）。结果是待人眼确认的候选，不进 `make check`。
-  浮动体页码与首次引用页的比对写进记录的 `Apply`。
-- **悬空技能名（#262）。** 共享文本里的 `writing-router`、`figure-router`、`section-writing`、
-  `paper-brief-ingest` 以及已删的图工具名改为现有的技能或 source。`check_development_paths.py`
-  （`make check` 的 `paths` 步）新增一项：反引号里出现已退役的技能名（脚本内的清单加上本仓库
-  `omitted:` 里的技能包名，减去仍存在的）时，模板仓库（registry 有 `template.upstream`）报错，论文仓库只警告。
-- **过时的 superseded 说法（#264）。** `memory/project/AGENTS.md` 尾节、`decision-packet` 第 2–4 步与
-  `venue-icml-2026` 的 Refresh 改为现行规则：被取代的记录连同注册表条目删除，后继在 `supersedes`
-  里列旧 ID；尾节的起始记录列表注明由论文按实际改写。
+- **分支与 worktree 脚本增强（上游 v0.1.40–v0.1.47）。** `init-branches.sh` 与 `diagnose-environment.sh` 支持
+  `BRANCH_MODEL_REMOTE` / `BRANCH_MODEL_BRANCH` 自定义目标；`teardown-worktree.sh` 支持可选的
+  `.agents/scripts/project/teardown-project.sh` 退场前置钩子；`new-agent-prompt.sh` 支持 `--worktree`；
+  `upgrade-template.sh` 与 `setup-worktree.sh` 同步至 v0.1.47。
+- **写作草稿工具与技能更新。** 新增共享脚本 `.agents/scripts/shared/writing.py`；同步
+  `development-writing`、`engineering-change`、`issue-workflow`、`release-doc-audit`、`template-adoption`、
+  `template-feedback`、`template-upgrade` 与 `worktree-lifecycle` 尾节以上的共享正文，以及
+  `.github/workflows/template-check.yml`。
+- **路径检查与自测同步。** `.agents/scripts/project/check-development-paths.allow` 为可选的
+  `teardown-project.sh` 钩子补充豁免；`.agents/tests/shared/test_agent_content.py` 适配参数化后的分支检查文案。
+- **有意保留的本地决定。** 沿用本模板现有的 `README.md`、`.github/ISSUE_TEMPLATE/{bug,feature}.yml` 与
+  `.github/PULL_REQUEST_TEMPLATE.md`；未启用 Discussions 表单与 `writing:` 块，可选写作模板留待具体项目按需采纳。
 
 ### Adoption states
 
@@ -39,17 +31,14 @@
 | existing bibliography, migrated ledger | `identity`, `leftovers`, `pages`, `references` |
 | venue kit | `identity`, `leftovers`, `pages` |
 
-### Upgrading a paper from v0.10.2
+### Upgrading a paper from v0.11.0
 
-1. 运行 `bash .agents/scripts/shared/upgrade-template.sh v0.11.0`。两条写作记录由 `shared` 变为
-   `shared_with_adaptation`；本地未改过的记录整份替换。
-2. 在三条记录末尾的 `## In this repository` 写下新槽位：`experiments-argue-for-claims` 的
-   `CLAIM_NAMING`、`writing-exemplar-archive` 的 `EXEMPLAR_STORE`、`post-build-visual-inspection` 的
-   `MAX_WORD_SPACE`。不写时取记录里的默认值（`named`、被忽略的 `.project/artifacts/writing-exemplars/`），
-   但 `diagnose-environment.sh` 会对缺尾节的记录报警。已在项目技能里写"临时覆盖"的论文，把决定移进尾节后撤掉覆盖。
-3. 运行 `make check`，看 `paths` 步的 `WARN`：论文自己的记录若还引用已退役的技能名，在本仓库的 Issue 里改掉。
-4. 若本地有末行、词距、栏底空白或节长的测量脚本，改用 `page_measure.py` 后删除。
-5. `memory/project/AGENTS.md` 尾节若仍写"marked superseded in the registry"，按模板新文字改写并保留本论文的起始记录列表。
+1. 按 `template-upgrade` 规程取得 `v0.12.0` 的完整命令目录并执行升级（或先加 `--check` 预览）：
+   `bash .agents/scripts/shared/upgrade-template.sh v0.12.0`。
+2. 如 `.agents/scripts/project/check-development-paths.allow` 有本地改动并发生冲突，保留本地条目并补入三行
+   `.agents/scripts/project/teardown-project.sh` 豁免（若本项目未创建该可选钩子）。
+3. 运行 `bash .agents/scripts/shared/check-development.sh`、`bash .agents/scripts/shared/check-shells.sh`
+   与 `make check`。
 
 ## Starting from this template
 

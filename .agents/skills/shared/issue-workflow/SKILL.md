@@ -135,7 +135,7 @@ project-neutral.
 | `<AGENT_PREFIX>` | Short lower-case project prefix. It forms the stable task key `<AGENT_PREFIX>-issue-<N>`; agent names add role/attempt only as needed and must fit the live-name limits below. | project choice |
 | `<WORKSPACE_PREFIX>` | Display form of the same project prefix, optionally upper-case; preserve its mapping to the stable task key, not a second task identity. Workspace labels append the Issue number and short topic. | `<AGENT_PREFIX>` |
 | `<MERGE_METHOD>` | `gh pr merge` method flag. Close-out's ancestry check assumes a merge commit. | `--merge` |
-| `<CI>` | Whether the project adopts the template's optional `.github/workflows/template-check.yml`. `yes`: adopted; its result is read and noted on the PR, never waited for and never a condition (see Merge). `no`: that workflow is left out (`template-adoption` step 3). | project fact |
+| `<CI>` | Whether the project adopts the template's optional `.github/workflows/template-check.yml`. `yes`: adopted; its result is read and noted on the PR, never waited for and never a condition (see Merge). `no`: that workflow is left out (`template-adoption` step 3). `adopted-but-unavailable`: adopted, but hosted CI cannot start here — billing, a spending limit or no Actions minutes — so each push leaves a red run that never began; follow the first-push instructions when starting a repository. Once GitHub recognizes the workflow, `gh workflow disable template-check.yml --repo <REPO>` stops those runs and `gh workflow enable template-check.yml --repo <REPO>` restores them once Actions can start, with `<LOCAL_CHECK>` the gate throughout. Record which of the three holds and why. | project fact |
 | `<LOCAL_CHECK>` | The project's verification commands, always filled whatever `<CI>` is. They are the local merge gate; record any differences from hosted CI. | the developer guide's verification section |
 | `<PRE_MERGE_GATE>` | Optional read-only product command that must pass before merging, for example `<cmd> archive --check`. | none |
 | `<ARCHIVE_CMD>` | Product command that archives and registers non-rebuildable results before a worktree is retired. | none |
@@ -190,6 +190,20 @@ reason. It never lets two workers edit the same state concurrently: hand over
 write ownership first, or use separately authorized isolation. Retain thread A's
 mapping and duties until closed; changing a display name never transfers them.
 
+## From a discussion to an Issue
+
+Use the destination project's published channel. On GitHub, Q&A suits a usage
+question and Ideas suits an open design choice. A reproducible bug or a bounded
+feature can go straight to the repository's Issue form. With Discussions off,
+use the project's existing support channel or Issues.
+
+The maintainer following a design discussion summarizes the decision, reason
+and remaining questions there. Search existing Issues first. If implementation
+is agreed, link an existing Issue or create one with scope, acceptance and the
+discussion URL. Reply to the discussion with the Issue link. For a resolved
+usage question, mark the helpful answer when permitted. Record enduring changes
+in the project document that owns the behavior.
+
 ## Writing conventions
 
 Use [development-writing](../development-writing/SKILL.md) for the common
@@ -212,10 +226,9 @@ writing:
   (the project's developer guide and release notes, whatever they are named).
   Commit messages use it too unless the project's `development-writing`
   adaptation explicitly chooses a different commit language or convention.
-- `issue_sections`: the sections an Issue body starts with, in order, for
-  example the goal and the approach before the details. The project may use
-  them as the fields of its own Issue forms; the template's forms in
-  `.github/ISSUE_TEMPLATE/` stay as they are.
+- `issue_sections`: the authority for the opening headings and their order.
+  Use the local forms or the development-writing draft command. The template's
+  GitHub forms are project-owned and reach downstream users as review diffs.
 - Text the template ships keeps the template's language and is never
   translated: the text of shared skills and memory records above their
   `## In this repository` section, script output, and the fixed markers other
@@ -722,9 +735,13 @@ guide (`<type>/issue-<N>-<slug>`, with `<type>` one of `fix`, `feat`, `docs`, `c
    started:
 
    ```bash
-   bash .agents/scripts/shared/new-agent-prompt.sh <N> <branch> <TARGET_BASE> \
+   bash .agents/scripts/shared/new-agent-prompt.sh --worktree <worktree> \
+     <N> <branch> <TARGET_BASE> \
      > <worktree>/.project/state/initial-prompt.md
    # Optional fourth argument: local coordinator handoff file (see below).
+   # --worktree <path>: the worktree this step created; the prompt names it and
+   # says not to create another. Omit it and the prompt asks the agent to
+   # verify the branch instead.
    # append the Issue-specific section from the template below
    # Deliver using agent-communication's resolved native transport or its
    # conditional Herdr fallback, with input preflight and a message id.
@@ -956,7 +973,9 @@ Constraints:
 
 The coordinator mapping/authorization/recovery lines may be saved in a local
 file and passed as the fourth argument to `new-agent-prompt.sh`; the script
-includes it verbatim. Inspect the generated prompt before sending, fill every
+includes it verbatim. `--worktree <path>` (any position) names the worktree this
+step created and adds the rule not to create another; it is peeled before the
+positional arguments, so existing calls keep their meaning. Inspect the generated prompt before sending, fill every
 mapping/constraint and keep private addresses out of public Issue/PR content.
 Omitting the file preserves the existing invocation but leaves a conspicuous
 instruction to append the local mapping before dispatch.

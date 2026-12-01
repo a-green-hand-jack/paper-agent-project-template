@@ -93,7 +93,7 @@ class AgentContentChecks(unittest.TestCase):
         # (template-adoption step 6); this section must not say they fail.
         script = (ROOT / ".agents/scripts/shared/diagnose-environment.sh").read_text(encoding="utf-8")
         branch_checks = re.findall(r"branch_problem ['\"]([^'\":]+)", script)
-        self.assertEqual(branch_checks, ["local dev branch", "origin/dev branch", "GitHub default branch"])
+        self.assertEqual(branch_checks, ["local $branch branch", "$remote/$branch branch", "GitHub default branch"])
         self.assertIn("branch_level=warn", script)
         skill = (ROOT / ".agents/skills/shared/template-adoption/SKILL.md").read_text(encoding="utf-8")
         shared, section = skill.split("\n## In this repository\n", 1)
