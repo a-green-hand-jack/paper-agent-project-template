@@ -19,4 +19,5 @@ Shared may be empty; do not generalize project implementations just to fill it.
 - [tool-env.sh](tool-env.sh) — Create and run project-local environments for optional CLIs.
 - [tool-environments.json](tool-environments.json) — Pinned sources, revisions and project-local paths for optional CLIs.
 - [upgrade-template.sh](upgrade-template.sh) — Apply reviewed template upgrades with schema and identity-aware path migration.
+- [writing.py](writing.py) — Draft from the local writing sources and synchronize opt-in Issue forms.
 <!-- registry-index:end -->
