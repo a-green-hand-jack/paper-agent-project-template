@@ -52,16 +52,24 @@ Human includes them in the scope.
    and conclusion.
 6. Compare every recurring number, unit, metric, dataset or split, aggregation,
    uncertainty statement, experimental condition and stated improvement.
-7. Compare figures and tables with their captions, body references, values,
-   terminology, visual positions and stated takeaways. Report orphaned or
+7. Run a main-text–to–appendix one-to-one verification whenever the main text
+   was revised: check item by item that every sample size `n`, summary tuple
+   (such as `W–T–L`), cost unit, and generic component/role capitalization in
+   the main text matches the corresponding appendix summary tables, per-task
+   breakdowns, captions, and each appendix's opening back-reference to its
+   main-text section.
+8. Compare figures and tables with their captions, body references, values,
+   terminology, visual positions and stated takeaways. Check that main-text
+   float numbers increase monotonically and that the main text cites appendix
+   sections rather than appendix float numbers directly. Report orphaned or
    contradictory artifacts.
-8. Check citation keys, named entities, citation locations and claim-use
+9. Check citation keys, named entities, citation locations and claim-use
    records for inconsistency. Do not infer that bibliographic identity proves
    claim support.
-9. Identify logical contradictions, unsupported cross-section transitions,
-   repeated explanations that disagree, conclusions that exceed reported
-   evidence, and negative evidence hidden by stronger later wording.
-10. Report findings only. Do not edit the manuscript or silently choose which
+10. Identify logical contradictions, unsupported cross-section transitions,
+    repeated explanations that disagree, conclusions that exceed reported
+    evidence, and negative evidence hidden by stronger later wording.
+11. Report findings only. Do not edit the manuscript or silently choose which
     conflicting statement, number or interpretation is correct.
 
 ## Output contract
