@@ -2,7 +2,7 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/paper-agent-project-template
-  version: v0.13.0
+  version: v0.13.1
   upstream:
     repository: https://github.com/a-green-hand-jack/coding-agent-project-template
     version: v0.1.47
@@ -2008,10 +2008,10 @@ entries:
     kind: memory
     scope: shared
     owner: project-maintainers
-    summary: "An undecided item is a visible PaperTODO whose detail sits in a note and an Issue; author comments last one review round."
+    summary: "Keep undecided/in-progress work in visible PaperTODO, notes and Issues; unmarked prose and Limitations carry only verified facts and inherent boundaries."
     status: active
     source: {"commit": "3f80d3fe980311cf4e64b19d7810f39cf5760606", "path": ".agents/memory/shared/paper-writing/undecided-content-visible-placeholder.md"}
-    updated: 2026-11-15
+    updated: 2026-12-02
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-writing/writing-exemplar-archive.md

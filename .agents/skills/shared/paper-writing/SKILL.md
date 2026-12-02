@@ -19,7 +19,9 @@ claims fix their experiment and expected result, claims are stated without
 hedging, the evaluation is organised by claim (whether each subsection names
 its claim is the project's `CLAIM_NAMING`), notation is a cost, and an
 undecided item is a visible `\PaperTODO{...}` whose detail sits in a note and an
-Issue. Collaborator text stays byte for
+Issue—never unmarked progress/pending prose or a resolvable TODO parked in
+`Limitations` ([`undecided-content-visible-placeholder`](../../../memory/shared/paper-writing/undecided-content-visible-placeholder.md)).
+Collaborator text stays byte for
 byte ([`collaborator-content-byte-for-byte`](../../../memory/shared/collaborator-content-byte-for-byte.md)).
 
 ## Evaluation, cross-reference and table conventions
@@ -51,5 +53,14 @@ byte ([`collaborator-content-byte-for-byte`](../../../memory/shared/collaborator
   justification does not produce hyphenated half-word tails, and avoid
   single-word last lines in list items and multi-line table cells
   ([`post-build-visual-inspection`](../../../memory/shared/paper-build/post-build-visual-inspection.md)).
+- **Marked placeholders vs. unmarked finished prose.** Keep all work-in-progress
+  and pending-verification tracking inside explicit `\PaperTODO{...}` or
+  `\AuthorComment` macros (plus `.agents/` notes and Issues), never in unmarked
+  body text, captions, tables, appendices or `Limitations`. State partial
+  sample sizes or observed run behaviors objectively as verified facts (for
+  example, `Across six evaluated tasks...`), without progress wording (`so far`,
+  `will be added`, `pending multi-seed verification`), and keep resolvable
+  experiments or root-cause checks out of `Limitations`
+  ([`undecided-content-visible-placeholder`](../../../memory/shared/paper-writing/undecided-content-visible-placeholder.md)).
 
 For changed paper source, run the project's build checks and inspect affected pages when layout can change.
