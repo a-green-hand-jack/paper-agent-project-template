@@ -69,7 +69,15 @@ Human includes them in the scope.
 10. Identify logical contradictions, unsupported cross-section transitions,
     repeated explanations that disagree, conclusions that exceed reported
     evidence, and negative evidence hidden by stronger later wording.
-11. Report findings only. Do not edit the manuscript or silently choose which
+11. Scan all unmarked prose (body text, captions, table cells, appendices and
+    `Limitations` / `Conclusion`) outside `\PaperTODO{}` and `\AuthorComment`
+    for leaked work-in-progress or process-narration wording (such as `so far`,
+    `completed tasks`/`runs`, `pending verification`, `remains under
+    investigation`, `will be added`, or internal Issue numbers) and for
+    resolvable development-time TODOs (unfinished ablations, uninvestigated
+    anomalies, pending re-runs) mistakenly framed as `Limitations`
+    ([`undecided-content-visible-placeholder`](../../../../../memory/shared/paper-writing/undecided-content-visible-placeholder.md)).
+12. Report findings only. Do not edit the manuscript or silently choose which
     conflicting statement, number or interpretation is correct.
 
 ## Output contract

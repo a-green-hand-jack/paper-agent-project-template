@@ -3,17 +3,14 @@
 本文件只描述当前发布；历史版本保留在各自的标签里（例如 `git show v0.7.1:RELEASE_NOTES.md`）。
 基于本模板创建的论文维护自己的发布说明，不复制此历史。
 
-## v0.13.0 — 2026-12-02
+## v0.13.1 — 2026-12-02
 
-吸收下游 `ResearchWorld_paper` 的三条反馈（#269、#270、#271）：补齐多面板数据图等盒共线与图例自包含规范、扩展渲染页版面测量脚本与多构建栏底检查、补充实验章节写作与正文—附录一一对应审查规则。
+吸收下游反馈（#274）：明确“有显式标注的开发占位/批注”与“无标注论文正文叙述及 `Limitations`”的边界，补齐与 #251 互补的写作规范与全稿一致性审查条目。
 
-- **多面板数据图几何与视觉检查（#269）。** `paper-figures` 与 `scientific-figure-workflow` 增加多面板数据图规范：同行/同列兄弟子图等盒且标题与坐标轴基线共线（禁止单侧混用 `xaxis.tick_top()` 顶升标题）、窄高判定矩阵转置（长任务名放横轴、短准则放纵轴、行汇总放右侧 `twinx`）、内部面板类别轴用标准简写并在图注写明全称、三层字号梯度与通用角色名词小写、图内图例与图注自包含。`post-build-visual-inspection` 第 2 条补充整页检查多面板等盒、共线与零碰撞。
-- **渲染页版面测量扩展与多构建检查（#270）。** `.agents/scripts/shared/paper-build/page_measure.py`：
-  - `last-lines` 默认同时检查双栏正文与通栏跨越块（`span`，如 `figure*`/`table*` 图注）；新增 `--blocks` 选项检查缩进列表项末行（低于阈值或单字成行）及小字号（5.5–7.75 pt）多行表格单元格的单字/连字符碎片/`< 0.30` 末行，并豁免原样复现的源码/提示词框；
-  - `column-gaps` 新增 `--pair-limit` 选项报告正文非末页左右栏底高度差超限的页码；
-  - `post-build-visual-inspection` 与 `paper-writing` 补充窄多行表格列统一使用 `>{\raggedright\arraybackslash}p{...}`（或 `X`）、禁止列表项与多行表元单字末行，以及 `column-gaps` 需同时在 `blind.pdf` 与 `main.pdf`（或 `submission.pdf`）上运行。
-- **实验章节写作与正文—附录一一对应核验（#271）。** `paper-writing` 补充四条实验与交叉引用规范（自定义评测器/优化器方法学文献锚定、主文硬件与价格中立开销口径且美元折算入附录、主文图表编号严格单调且仅按章节号引用附录、紧凑汇总符号首次拼写全称与交叉验证主文通用化表述）；`paper-review` / `manuscript-consistency-review` 增加正文修订后的正文—附录一一对应核验项。
-- **CI TeX Live 缓存与单次安装优化。** `.github/workflows/paper-check.yml` 通过 `actions/cache@v4` 缓存 `~/.cache/apt-archives` 的 TeX Live `.deb` 包，并将 `paper-only` 自包含构建检查并入 `check` job，避免双份重复下载安装。
+- **有标注 vs. 无标注边界（#274）。** `.agents/memory/shared/paper-writing/undecided-content-visible-placeholder.md` 与 `paper-writing/SKILL.md` 补充第 5 条原则与写作约定：
+  - 草稿阶段需要原位留存的未决项或待补数据必须包在显式 `\PaperTODO{...}` 或 `author-comments.sty` 的 `\AuthorComment` 宏中，由 `make release-check` 在发布前统一清零；
+  - `paper/` 中一切无标注正文、图表标题、表格单元格、附录叙述与 `Limitations` 在任何时刻都只能陈述当前已核实的客观事实与研究设计本身的固有边界，严禁夹带“目前已跑完 / `so far` / 待多随机种子复测 / `will be added` / 内部 Issue 编号”等过程性播报，也严禁把可通过补充实验或核查解决的开发态待办写入 `Limitations`。
+- **全稿一致性审查补充（#274）。** `paper-review/SKILL.md` 与 `manuscript-consistency-review/reference.md` 新增扫描项：在版本级一致性审查与发布前自查中，显式排查 `\PaperTODO{}` / `\AuthorComment` 之外泄露的未完稿过程措辞，以及被误写入 `Limitations` / `Conclusion` 的开发态待办项。
 
 ### Adoption states
 
@@ -26,9 +23,9 @@
 | existing bibliography, migrated ledger | `identity`, `leftovers`, `pages`, `references` |
 | venue kit | `identity`, `leftovers`, `pages` |
 
-### Upgrading a paper from v0.12.0
+### Upgrading a paper from v0.13.0
 
-**Command only.** 运行 `bash .agents/scripts/shared/upgrade-template.sh v0.13.0` 即可同步全部共享技能、记录与 `page_measure.py` 扩展（新增 `--blocks` 与 `--pair-limit` 向后兼容）；随后运行 `make check`。
+**Command only.** 运行 `bash .agents/scripts/shared/upgrade-template.sh v0.13.1` 即可同步共享记录与写作/审查技能更新（纯文档与审查规则增强，无 schema 或构建接口变化）；随后运行 `make check`。
 
 ## Starting from this template
 

@@ -1,7 +1,7 @@
 ---
 name: undecided-content-visible-placeholder
-date: 2026-11-15
-source: ResearchWorld_paper Issue #61 (eight author comments that a submission build erased) and its record `pending-items-outside-the-manuscript`; replaces the earlier rule that kept undecided content in author comments
+date: 2026-12-02
+source: ResearchWorld_paper Issue #61 (eight author comments that a submission build erased) and its record `pending-items-outside-the-manuscript`; extended from Issue #274 (unmarked in-progress narration and resolvable TODOs leaking into prose and Limitations); replaces the earlier rule that kept undecided content in author comments
 applies_to: paper repositories that build several forms from one source and keep undecided items while they write
 ---
 
@@ -26,6 +26,25 @@ applies_to: paper repositories that build several forms from one source and keep
    `paper/style/author-comments.sty`. A box or note command that renders text
    directly is invisible to `make release-check`, which enumerates the author
    commands it can see; such a macro hides open work from the gate.
+5. **Unmarked prose and `Limitations` never carry in-progress or pending state.**
+   Draw a strict boundary between explicitly marked placeholders/comments and
+   unmarked paper text. Everything outside `\PaperTODO{...}` and
+   `\AuthorComment` macros—body prose, captions, table cells, appendix
+   narratives and `Limitations`—must read at all times as a finished paper
+   stating only verified observations and inherent scope boundaries of the
+   study design:
+   - Do not write progress-report or pending-verification wording into unmarked
+     prose (for example, "across the $k$ completed tasks so far", "will be
+     added as runs finish", "the exact cause remains undetermined pending
+     multi-seed verification", or internal Issue numbers). State the current
+     evaluated scope or verified run behavior objectively (without turning
+     correlation into unsupported causation), and track follow-up runs or
+     root-cause checks in `.agents/`, a GitHub Issue, or an explicit
+     `\PaperTODO{...}` / `\AuthorComment`.
+   - Never place resolvable development-time TODOs (unfinished ablations,
+     uninvestigated anomalies, pending multi-seed re-runs) in `Limitations` or
+     `Conclusion`. `Limitations` records inherent boundaries of the method or
+     study design, not work the authors have not finished yet.
 
 ## Why
 
@@ -43,6 +62,13 @@ reasoning to a note and the work to an Issue gives the item an owner and a
 "waiting on" that a comment in the text cannot carry (see
 [`issue-close-out`](../issue-close-out.md) for the work side).
 
+Unmarked process narration and unresolved TODOs placed in `Limitations` bypass
+`make release-check` completely because they sit outside `\PaperTODO` and
+`\AuthorComment`. When compiled into `blind.pdf` or `submission.pdf`, unmarked
+progress wording makes the paper read like an unfinished status report, and
+treating unfinished experiments as limitations confuses temporary gaps with
+real scientific boundaries.
+
 ## Apply
 
 - Add `\PaperTODO{...}` where the item belongs and a line in the working note
@@ -51,6 +77,11 @@ reasoning to a note and the work to an Issue gives the item an owner and a
   change that closes it, and update the note.
 - Keep author comments only for words a reviewer wrote in one round. Answering
   one deletes it; converting one to pending work is `\PaperTODO` + note.
+- Keep unmarked prose, captions, tables, appendices and `Limitations` free of
+  work-in-progress phrasing ("so far", "pending verification", "will be added")
+  and resolvable development TODOs; state only currently verified facts and
+  inherent design boundaries, and track pending work in `\PaperTODO{...}`,
+  `.agents/` notes or Issues.
 - Check that every comment command in `paper/style/author-comments.sty` is a
   call of `\AuthorComment`; `make release-check` lists the commands it enumerates,
   so a command missing from that list is a defect, not a quiet exemption.
