@@ -386,6 +386,36 @@ def tree(root: Path) -> dict[str, bytes]:
 
 
 class ReleaseNotesTests(unittest.TestCase):
+    def test_release_notes_retains_only_current_release_section(self) -> None:
+        from markdown_it import MarkdownIt
+
+        def check_headings(markdown_text: str, expected_version: str) -> bool:
+            tokens = MarkdownIt("commonmark").parse(markdown_text)
+            headings = [
+                tokens[i + 1].content.strip()
+                for i, tok in enumerate(tokens[:-1])
+                if tok.type == "heading_open" and tok.tag == "h2" and tokens[i + 1].type == "inline"
+            ]
+            if not headings or headings[-1] != "Starting from this template":
+                return False
+            release_headings = headings[:-1]
+            if release_headings and release_headings[0].split()[0] == "Unreleased":
+                release_headings = release_headings[1:]
+                if not release_headings:
+                    return True
+            if len(release_headings) != 1:
+                return False
+            return release_headings[0].split()[0] == expected_version
+
+        notes = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+        data = content_registry.loads((ROOT / ".agents/content-registry.yaml").read_text(encoding="utf-8"))
+        version = data["template"]["version"]
+        self.assertTrue(check_headings(notes, version), notes.splitlines()[:40])
+        stale = notes.replace(
+            "## Starting from this template", "## v0.1.0 — Old\n\nOld.\n\n## Starting from this template", 1
+        )
+        self.assertFalse(check_headings(stale, version))
+
     def test_each_release_says_whether_the_command_completes_its_upgrade(self) -> None:
         """release-doc-audit: every release a paper can cross with
         upgrade-template.sh (those after v0.4.0) marks its upgrade section

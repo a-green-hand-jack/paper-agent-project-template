@@ -1,19 +1,19 @@
 # 发布说明
 
-本文件只描述当前发布；历史版本保留在各自的标签里（例如 `git show v0.7.1:RELEASE_NOTES.md`）。
+本文件只描述当前发布；历史版本保留在各自的标签里（例如 `git show v0.14.1:RELEASE_NOTES.md`）。
 基于本模板创建的论文维护自己的发布说明，不复制此历史。
 
-## v0.14.1 — 2026-12-11
+## v0.14.2 — 2026-12-11
 
-同步上游 `coding-agent-project-template` `v0.1.49 -> v0.1.50`，并完成模板仓库自身的卫生清理与陈旧引用收尾：
+同步上游 `coding-agent-project-template` `v0.1.50 -> v0.1.52`，收敛跨仓协作技能的本地适配段，并对齐单版本发布说明防呆单测与注册表更新日期元数据：
 
-- **同步上游 `coding-agent-project-template` `v0.1.49 -> v0.1.50`**：
-  - `diagnose-environment.sh` 新增非阻断的磁盘字节与 Inode 高水位告警（默认 `>=90%` 输出 `warn` 提示，保持诊断退出码契约不变）；`inspect-state.sh` 扩展外置状态指针挂载点空间报告与容器宿主机源路径缺失标注；`product-state-root.md` 与 `asset-lifecycle` 补充重型子目录外置指针与迁移窗口双目录读取约定；
-  - `issue-workflow` 补充共享 `dev` 检出下多会话同文件交错改动的零磁盘扰动索引暂存（`git hash-object` + `git update-index --cacheinfo`）与纯暂存快照独立校验规程；
-  - `provider-cost-routing` 与 `llm-credentials` 补充跨渠道配额重置账本与维护者禁用凭据硬阻断约定；面向公开网页看板的可选技能 `public-showcase-audit` 在本论文模板中按与 `long-running-supervision` 一致的约定登记为 `status: rejected`（`optional: true`），全部继承脚本与上游 `v0.1.50` 经 `cmp` 逐字节核对一致。
-- **模板自身卫生修复**：
-  - 修复 `test_template_maintenance.py` 中含 LaTeX 反斜杠的 docstring 在 Python 3.12+ 下的 `SyntaxWarning`；
-  - 清理扫描盲区（`.github/workflows/reference-validation.yml` 注释、`paper-run-boundary.md`、`content-registry.yaml` 的 `issue-workflow` 适配摘要）中残留的已退役 `PAPER.md` / `DEV.md` 指向，并将 `ci-tex-install-bounded.md` 与 `v0.13.0` 合并后的单 `check` 缓存作业结构对齐。
+- **同步上游 `coding-agent-project-template` `v0.1.50 -> v0.1.52`**：
+  - 吸收上游 `v0.1.51`（闭环上游反馈 [`coding-agent-project-template#229`](https://github.com/a-green-hand-jack/coding-agent-project-template/issues/229)）：`issue-workflow` 在 `Phased work` 下新增 `Optional cross-repository milestone convergence`（规范配套仓库间 `before-<date>` / `after-<date>` 镜像标签、主线单与延后总单双向互链及悬空引用同步清理），`asset-lifecycle` 新增第 7 条准则与 `Consuming external or cross-repository incremental snapshots` 专节（显式锁定目标批次/轮次、按终态过滤隔离 `null` 在跑记录、结构漂移与异常多记录可读诊断）；
+  - 收敛本仓库 `issue-workflow` 与 `asset-lifecycle` 的 `## In this repository` 本地适配段，移除已被上游共享正文吸收的通用描述，仅保留论文特有的 `paper/` 内 `\PaperTODO{...}` 与 `.agents/notes/` 引用同步清理及回填 `paper/` 前的主张校准要求；
+  - 吸收上游 `v0.1.52`：同步上游共享条目的 `updated` 注册表元数据更新，全部 13 个继承脚本与上游 `v0.1.52` 经 `cmp` 逐字节核对一致。
+- **单版本发布说明防呆与注册表元数据对齐**：
+  - 在 `.agents/tests/project/test_template_adoption_states.py` 的 `ReleaseNotesTests` 新增 `test_release_notes_retains_only_current_release_section` 回归单测，自动校验 HEAD 的 `RELEASE_NOTES.md` 仅包含当前 `template.version` 版本小节（或准备期的 `Unreleased`）与 `## Starting from this template`；
+  - 按非纯目录迁移的真实 Git 内容提交日期对齐本仓库论文自有注册表条目的 `updated` 字段。
 
 ### Adoption states
 
@@ -26,9 +26,9 @@
 | existing bibliography, migrated ledger | `identity`, `leftovers`, `pages`, `references` |
 | venue kit | `identity`, `leftovers`, `pages` |
 
-### Upgrading a paper from v0.14.0
+### Upgrading a paper from v0.14.1
 
-**Command only.** 按目标版本命令规程运行 `v0.14.1` 的 `upgrade-template.sh v0.14.1`（或从 `v0.13.x` / `v0.14.0` 直接运行 `bash .agents/scripts/shared/upgrade-template.sh v0.14.1`），随后运行 `make check`。
+**Command only.** 按目标版本命令规程运行 `v0.14.2` 的 `upgrade-template.sh v0.14.2`（或从 `v0.13.x` / `v0.14.x` 直接运行 `bash .agents/scripts/shared/upgrade-template.sh v0.14.2`），随后运行 `make check`。
 
 ## Starting from this template
 
