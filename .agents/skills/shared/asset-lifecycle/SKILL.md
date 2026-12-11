@@ -83,11 +83,25 @@ external evidence is the runs it reports, and each one has a row in
 repository, commit, run or config identifier, checksum and regeneration
 command.
 
-- Step 2 (Register its id): also record where the paper uses it — a small file
-  committed under `paper/tables/` or `paper/figures/`, and the interface macro
-  in `paper/macros.tex` that carries a number
+- Step 2 (Register its id): also record where the paper uses it — a small
+  script-generated data fragment committed under `paper/tables/` (or an
+  optional `paper/<generated>/` directory, while keeping `table` / `table*` /
+  `longtable` float wrappers inline in their section or appendix `.tex` and
+  keeping unreferenced split manifests or `.csv` metadata under `.agents/`,
+  never `paper/`) or an exported figure under `paper/figures/`, and the
+  interface macro in `paper/macros.tex` that carries a number
   ([`results-through-interface-macros`](../../../memory/shared/paper-foundation/results-through-interface-macros.md)).
 - Register a large payload (raw logs, a checkpoint, a dataset) in the same row.
   It stays in the code repository or managed storage that produces it; this
   repository holds no link to it, because a link target is a machine path that
   no fresh clone can resolve.
+- **Consuming incremental experiment snapshots and pre-backfill claim
+  calibration (upstream feedback `coding-agent-project-template#229`):**
+  Scripts that build tables, figures or macro values from a companion code
+  repository's incremental snapshot must lock an explicit round or completed-run
+  filter, skip or isolate in-flight `null` scores, and fail with a readable
+  diagnostic when input structure or duplicate task keys drift. Before writing a
+  finished batch into `paper/`, calibrate claims against the full data, state
+  unequal arm sample sizes explicitly, preserve recurring negative or neutral
+  patterns, and verify that any new derived metric has no incomplete
+  pairing-graph confounding.

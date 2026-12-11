@@ -26,25 +26,43 @@ applies_to: repositories that build a paper, poster or other typeset product who
    lines shorter than `LAST_LINE_FILL`, paragraphs split without need, overfull
    lines, and running headers that are wrong for the form. Narrow multi-line
    table text columns use `>{\raggedright\arraybackslash}p{...}` (or ragged-right
-   `X`) so justification does not leave hyphenated half-word tails. Three more
+   `X`) so justification does not leave hyphenated half-word tails; in
+   `tabularx` or wide tables, never wrap long summary text in an unbreakable
+   `\multicolumn{k}{@{}l@{}}{...}` cell that silently protrudes past the right
+   table rule and page margin (use a wrappable column width or check with
+   `page_measure.py overflows`). Three more
    show only on the page:
    - **stretched vertical space**: a style's `\flushbottom` stretches the space
      around headings, paragraphs and floats so that columns end level, which
      opens blank lines under a caption or between paragraphs; whether the body
      is `\raggedbottom` is the paper's choice, recorded in its publication
      record;
-   - **a heading moved to the next column or uneven column bottoms**: with
-     `\raggedbottom`, a heading that cannot keep two lines under it at the
-     column foot moves on and leaves the column short, or non-integer heading
-     spacing / display math makes the left and right columns on the same page
-     end at noticeably different heights; the repair is wording (cut until it
-     fits, or add a true sentence that fills the column), and it moves
-     everything after it;
+   - **a heading moved to the next column, uneven column bottoms, or cross-build
+     column-top `\section` glue divergence**: with `\raggedbottom`, a heading
+     that cannot keep two lines under it at the column foot moves on and leaves
+     the column short, or non-integer heading spacing / display math makes the
+     left and right columns on the same page end at noticeably different
+     heights; the repair is wording (cut until it fits, or add a true sentence
+     that fills the column), and it moves everything after it. When `blind.pdf`
+     and `main.pdf` / `submission.pdf` diverge persistently by 4–5 lines after
+     a section boundary, check whether `\section` lands on line 1 of a new
+     column in one build (where TeX automatically discards its ~2.3-line
+     pre-heading top glue) while the preceding section spills 1–2 lines into
+     that column in the other build (preserving the full ~2.3-line glue):
+     adjust the preceding section's closing prose by 1–2 lines so `\section`
+     lands on the same side of the column break in all three builds (either
+     spilling 2–4 lines past the column top or staying near the prior column
+     foot with at least two body lines);
    - **floats stacked or off their page**: two floats on top of each other in
      one column, a column float directly under a page-wide one, a `[h]` float
      splitting a column, or a float on another page than its first reference;
      a page-wide float lands at the earliest at the top of the next page, so
-     its source is declared a page ahead.
+     its source is declared a page ahead. When one page must hold both a
+     full-width top float `figure*[t]` and a single-column bottom float
+     `table[b]`, declare `table[b]` before that page's column-foot cutoff (for
+     example at the end of the preceding subsection) and cite the figure and
+     table in page order in prose so both first-citation proximity and level
+     column bottoms hold without spacing commands.
    A justified line can also be stretched by material that does not break,
    such as a boxed citation: list lines whose spacing exceeds `MAX_WORD_SPACE`.
 6. **Measure a last line, do not judge it by eye.** Take the line boxes from the
@@ -117,7 +135,9 @@ Then:
    source boxes), `word-spacing --factor <MAX_WORD_SPACE>`, `column-gaps`
    (columns more than 1.5 lines short of the text area, plus `--pair-limit` for
    same-page left/right column bottom height difference on non-last pages; the
-   last page is judged by eye) and `section-height --from <heading>` (the column
+   last page is judged by eye), `overflows` (lines protruding past the column
+   gutter or right text margin, such as unwrapped `\multicolumn` wide-table
+   summary rows) and `section-height --from <heading>` (the column
    height a section takes against a length the author set). Its output is a list
    of candidates to confirm on the page, not a check, and `make check` does not
    run it. Measure again after every repair.

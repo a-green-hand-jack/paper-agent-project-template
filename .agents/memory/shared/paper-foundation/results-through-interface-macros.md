@@ -44,5 +44,16 @@ easiest to make when a placeholder looks like a value.
   repository or managed storage that produces it.
 - Keep the experiment's context (question, protocol, runs, negative results) in
   the paper's experiments record, naming the ledger ids it produced.
-- When a result changes, update the ledger row, the macro value and every
-  claim that rests on it in the same change, and say so in the PR.
+- Scripts that aggregate an external experiment repository's incremental result
+  snapshots (JSON, JSONL or tabular exports) must select an explicit target
+  round or completed-run predicate, isolate or skip in-flight `null` entries,
+  and emit a readable diagnostic when schema fields or duplicate task records
+  drift rather than implicitly assuming one non-null record per task.
+- When a result batch finishes or changes, run a pre-backfill claim calibration
+  before editing `paper/macros.tex` and prose: verify that central claims still
+  hold across the full dataset, distinguish unequal arm sample sizes explicitly
+  (such as primary arm $n=10$ vs. auxiliary arm $n=2$), report recurring
+  cross-task negative or neutral mechanisms faithfully, and check that any new
+  derived summary metric is free of incomplete pairing-graph or condition
+  confounding; then update the ledger row, the macro value and every claim that
+  rests on it in the same change, and say so in the PR.

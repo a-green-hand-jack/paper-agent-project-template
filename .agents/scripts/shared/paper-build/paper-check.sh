@@ -55,6 +55,9 @@ run 'pages' "$python" .agents/scripts/shared/paper-build/check_paper_build.py --
 step 'PDF text layer (main)'
 run 'underscores' "$python" .agents/scripts/shared/paper-build/check_paper_build.py --build-dir "$build" underscores main
 
+step 'paper tree hygiene and margins (main)'
+run 'hygiene' "$python" .agents/scripts/shared/paper-build/check_paper_build.py --build-dir "$build" hygiene main
+
 step 'reference integrity (draft)'
 run 'references' "$python" .agents/scripts/shared/paper-references/check_reference_integrity.py --profile draft
 
