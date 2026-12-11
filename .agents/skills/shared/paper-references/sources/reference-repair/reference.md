@@ -52,7 +52,15 @@ replaces its own report.
    key unless rekeying is necessary; if it is, update every use atomically.
 8. Record `agent-resolved` only for a verified identity with a stable
    identifier, source list, checked date and concise rationale. Leave
-   insufficient evidence as `unverified`.
+   insufficient evidence as `unverified`. When primary authoritative sources
+   confirm that `paper/refs.bib` is right and the locked `bibtex-check` tool
+   emits a reproducible false positive, never distort BibTeX to appease the
+   checker: record `verification.reviewed_mismatch` with the exact `status`,
+   `fields`, evidence `rationale` and current `bibtex_fingerprint`
+   (`check_reference_integrity.py`'s `bibtex_fingerprint`; `hallucinated`
+   findings require `human-confirmed` review). Remove unused uncited entries
+   flagged by the integrity summary rather than verifying dead bibliography
+   carry-overs.
 9. Never carry claim-evidence locators across a version change without checking
    the actual target document.
 10. Run the four audits again, then

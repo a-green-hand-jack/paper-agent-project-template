@@ -34,7 +34,7 @@ make pdf                                         # 然后打开 .project/build/m
 | `make blind` | 匿名版本，用于投稿机检 |
 | `make submission` | 署名、无批注的版本 |
 | `make check` | 构建 `main` 与 `blind`，检查引用、引文、标签、接口宏、台账、记录与单元测试，并报告正文页数 |
-| `make release-check` | 投稿门禁：匿名性、残留批注与占位身份、页预算、引文强度、元数据审计（需 `uv` 与网络） |
+| `make release-check` | 投稿门禁：匿名性、残留批注与占位身份、页预算、引文强度、元数据审计（需 `uv` 与网络；内部阶段里程碑可设 `RELEASE_PROFILE=milestone`） |
 
 三个版本出自同一份源：`paper/main.tex` 是全文，`paper/submission.tex` 和 `paper/blind.tex`
 各只有一行，只关闭其中的某些层次。`PAGE_BUDGET` 在根目录 `Makefile` 里设定，
@@ -64,7 +64,7 @@ make pdf                                         # 然后打开 .project/build/m
 
 发布走从 `dev` 到 `main` 的 PR：`make release-check` 通过后合并，在 `main` 上创建
 `submit-<venue>-<yyyy>`、`arxiv-v1` 或 `camera-ready` 这样的标签，并在 `RELEASE_NOTES.md`
-里写一条记录。
+里写一条记录（正式对外投稿前在 `main` 打内部阶段标签时可用 `RELEASE_PROFILE=milestone`，并在发布说明标明内部里程碑；对外投稿必须通过默认 `RELEASE_PROFILE=submission`）。
 
 Overleaf 只镜像 `paper/`：`bash .agents/scripts/shared/paper-publication/overleaf-sync.sh status`
 比较两边，`push` 把 `HEAD:paper` 快进推过去，`pull` 把 Overleaf 上的编辑拉回

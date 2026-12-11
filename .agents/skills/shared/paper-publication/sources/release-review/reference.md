@@ -25,18 +25,31 @@ Do not load historical alternatives unless a current conflict requires them.
 
 ## Procedure
 
-1. Confirm with the Human the release tag (`submit-<venue>-<yyyy>`,
-   `arxiv-v1`, `camera-ready`) and the build it delivers.
+1. Confirm with the Human the release tag, its tier and the build it delivers:
+   - **External publication tag** (`submit-<venue>-<yyyy>`, `arxiv-v1`,
+     `camera-ready`): requires the default `RELEASE_PROFILE=submission` gate
+     with zero exemptions.
+   - **Internal milestone tag** (such as `v0.1`–`v0.5` or `V0.1`–`V0.5` marking
+     an internal drafting or experiment checkpoint on `main` before external
+     submission): may use `RELEASE_PROFILE=milestone`, which still enforces
+     `blind` and `submission` compilation, zero blind identity leaks, zero
+     submission leftovers, `PAGE_BUDGET` compliance and draft-strength
+     reference ledger consistency, while deferring full occurrence-level Human
+     sign-off and full online metadata audit until external submission. Never
+     use `RELEASE_PROFILE=milestone` for an external submission tag.
 2. For an active venue, recheck the venue entry's official sources before
    relying on deadlines, page limits, anonymity or operational rules, and
    refresh the entry when they changed.
 3. On `dev`, add a `## <tag>` entry to `RELEASE_NOTES.md` naming the build and
-   what the release contains.
-4. Run `make check` and `make release-check PAGE_BUDGET=<pages>`; do not
-   suppress or work around a failure. The release check fails on an identity
+   what the release contains (for an internal milestone tag, state explicitly
+   that it is an internal milestone and not an external submission).
+4. Run `make check` and `make release-check PAGE_BUDGET=<pages>` (adding
+   `RELEASE_PROFILE=milestone` only for an approved internal milestone tag); do
+   not suppress or work around a failure. The release check fails on an identity
    string in the blind PDF, its metadata or its sources; on `\PaperTODO`,
    `\PaperNote` or TODO in the submission build; on a missing or exceeded page
-   budget; and on references that fail the release profile.
+   budget; and, in the default `submission` profile, on references that fail the
+   release profile or the full online metadata audit.
 5. List the high-impact changes since the last release tag
    (`git log --oneline <last-tag>..dev`) or since the last Human review.
 6. Check claim strength, experiment interpretation, stable interfaces,

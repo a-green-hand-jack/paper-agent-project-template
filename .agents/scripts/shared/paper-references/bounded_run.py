@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import time
 from pathlib import Path
+from typing import Callable
 
 CREDENTIAL_VARIABLES = ("OPENALEX_API_KEY", "S2_API_KEY")
 CIRCUIT_KEY = "__bibtex_updater_circuit_open_until__"
@@ -34,18 +35,57 @@ def _signal_group(group: int, sig: int) -> None:
         pass
 
 
-def run_bounded(command: list[str], *, cwd: Path, env: dict[str, str], timeout: float) -> BoundedResult:
-    """Run command in a new process group. At the deadline the whole group is
-    stopped: `uv run` leaves its child in that group, and killing uv alone
-    leaves the checker running and writing its report and cache."""
+def run_bounded(
+    command: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: float,
+    on_tick: Callable[[], None] | None = None,
+    tick_interval: float = 2.0,
+) -> BoundedResult:
+    """Run command in a new process group. At the deadline (or on external
+    SIGTERM/SIGINT) the whole group is stopped: `uv run` leaves its child in
+    that group, and killing uv alone leaves the checker running and writing its
+    report and cache."""
     process = subprocess.Popen(
         command, cwd=cwd, env=env, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
     )
+    deadline = time.monotonic() + max(1.0, timeout)
+    step = max(0.1, tick_interval)
+    previous_handlers: dict[int, object] = {}
+
+    def _forward_signal(signum: int, _frame: object) -> None:
+        _signal_group(process.pid, signal.SIGTERM)
+        if on_tick is not None:
+            on_tick()
+        raise KeyboardInterrupt(f"received signal {signum}")
+
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            previous_handlers[sig] = signal.getsignal(sig)
+            signal.signal(sig, _forward_signal)
+        except ValueError:
+            pass
+
     try:
-        stdout, stderr = process.communicate(timeout=max(1.0, timeout))
-        return BoundedResult(process.returncode, stdout, stderr)
-    except subprocess.TimeoutExpired:
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, timeout)
+            wait_slice = remaining if on_tick is None else min(step, remaining)
+            try:
+                stdout, stderr = process.communicate(timeout=max(0.05, wait_slice))
+                if on_tick is not None:
+                    on_tick()
+                return BoundedResult(process.returncode, stdout, stderr)
+            except subprocess.TimeoutExpired:
+                if on_tick is not None:
+                    on_tick()
+                if time.monotonic() >= deadline:
+                    raise
+    except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
         _signal_group(process.pid, signal.SIGTERM)
         try:
             process.wait(timeout=GRACE_SECONDS)
@@ -58,8 +98,17 @@ def run_bounded(command: list[str], *, cwd: Path, env: dict[str, str], timeout: 
             # A descendant that left the group still holds the pipes.
             process.kill()
             stdout = stderr = ""
+        if on_tick is not None:
+            on_tick()
+        if isinstance(exc, KeyboardInterrupt):
+            raise SystemExit(143) from exc
         return BoundedResult(None, stdout or "", stderr or "")
     finally:
+        for sig, handler in previous_handlers.items():
+            try:
+                signal.signal(sig, handler)
+            except ValueError:
+                pass
         if process.poll() is None:
             _signal_group(process.pid, signal.SIGKILL)
             process.wait()
