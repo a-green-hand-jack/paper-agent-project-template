@@ -2,10 +2,10 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/paper-agent-project-template
-  version: v0.14.0
+  version: v0.14.1
   upstream:
     repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-    version: v0.1.49
+    version: v0.1.50
 default_scope: project
 matching: "Most specific path wins; explicit entries override directory defaults."
 minimum_upgrade_source: v0.1.34
@@ -496,7 +496,7 @@ entries:
     summary: "Credential inventory formats and value-free validation/probe behavior."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/credential-inventory.md"}
-    updated: 2026-10-24
+    updated: 2026-12-11
     optional: true
     supersedes: []
     superseded_by: []
@@ -660,7 +660,7 @@ entries:
     summary: "Keep stable shared credentials and project-owned refreshing logins behind local paths."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/llm-credentials.md"}
-    updated: 2026-10-15
+    updated: 2026-12-11
     adaptation: "Fill SHARED_CREDENTIAL_FILE from user-level configuration and CREDENTIAL_DIR (credentials) under the canonical checkout's .project/; worktrees link to it; never copy a login between projects or worktrees; credentials pass by variable name or the tool's own channel, never as command-line arguments. The device's inventory.yaml beside the shared file names every variable, and the project's credentials.yaml names the rows it needs. The record holds the decisions; the steps are the credential-setup skill and the file formats and probes the credential-inventory knowledge record; here only the optional image-to-editable-ppt CLI uses a credential."
     optional: true
     supersedes: []
@@ -684,7 +684,7 @@ entries:
     summary: "Resolve worktree-local product state from the project marker."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/product-state-root.md"}
-    updated: 2026-10-15
+    updated: 2026-12-11
     adaptation: "Fill STATE_MARKER, STATE_ENV and DEFAULT_ROOT; here the paper's build directory."
     supersedes: []
     superseded_by: []
@@ -707,7 +707,7 @@ entries:
     summary: "Use the cheapest capable provider/model and record why each real run is needed."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/provider-cost-routing.md"}
-    updated: 2026-10-25
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/resolve-real-paths-before-moving.md
@@ -1110,7 +1110,7 @@ entries:
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/issue-workflow/SKILL.md"}
     updated: unknown
-    adaptation: "Fill dispatch/lifecycle slots and task/role/attempt mappings, coordinator reporting boundaries and Codex caller identity/isolation checks. Protect acceptance inputs with writer pause and explicit return, reconcile covered events and preserve recovery summaries through migration. Simple Issues target dev; declared parent integration records child targets, final dev PR and acceptance duties; here the local gate includes make check and the DEV.md commands."
+    adaptation: "Fill dispatch/lifecycle slots and task/role/attempt mappings, coordinator reporting boundaries and Codex caller identity/isolation checks. Protect acceptance inputs with writer pause and explicit return, reconcile covered events and preserve recovery summaries through migration. Simple Issues target dev; declared parent integration records child targets, final dev PR and acceptance duties; here the local gate includes make check, check-shells.sh and diagnose-environment.sh."
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/long-running-supervision/
@@ -1136,6 +1136,19 @@ entries:
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/project-memory-governance/SKILL.md"}
     updated: unknown
+    supersedes: []
+    superseded_by: []
+  - path: .agents/skills/shared/public-showcase-audit/
+    id: content-94e2c7a1b8f04d3e
+    kind: skill
+    scope: shared_with_adaptation
+    owner: template-maintainers
+    summary: "Separate the public showcase plane from development internals and audit bilingual parity, frozen-wave denominators, self-evident visuals and static-hosting gates."
+    status: rejected
+    source: {"issue": 225}
+    updated: 2026-12-11
+    adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
+    optional: true
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/release-doc-audit/
