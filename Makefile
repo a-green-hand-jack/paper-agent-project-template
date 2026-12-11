@@ -15,6 +15,8 @@ export PAGE_BUDGET TEXBIN BUILD_DIR
 
 ifneq ($(wildcard $(CURDIR)/.project/venv/bin/python3),)
 export PATH := $(CURDIR)/.project/venv/bin:$(PATH)
+else ifneq ($(wildcard $(CURDIR)/.venv/bin/python3),)
+export PATH := $(CURDIR)/.venv/bin:$(PATH)
 endif
 
 .PHONY: pdf blind submission check release-check clean
