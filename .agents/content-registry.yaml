@@ -2,10 +2,10 @@ schema_version: 2
 purpose: "Record which development-plane content is reusable across repositories and which content belongs to one concrete project."
 template:
   repository: https://github.com/a-green-hand-jack/paper-agent-project-template
-  version: v0.14.1
+  version: v0.14.2
   upstream:
     repository: https://github.com/a-green-hand-jack/coding-agent-project-template
-    version: v0.1.50
+    version: v0.1.52
 default_scope: project
 matching: "Most specific path wins; explicit entries override directory defaults."
 minimum_upgrade_source: v0.1.34
@@ -323,7 +323,7 @@ entries:
     summary: "Rewrite entries as the destination project grows."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/content-registry.yaml"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Rewrite entries as the paper grows; keep the template block; a paper made from this derived template removes template.upstream and records only this template. A writing block would hold the project's own writing conventions (issue-workflow); this repository has none, and template-upgrade never changes it."
     supersedes: []
     superseded_by: []
@@ -484,7 +484,7 @@ entries:
     summary: "Dated native messaging, naming, bootstrap and caller-context observations."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/agent-session-messaging.md"}
-    updated: 2026-10-28
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     refresh_after: "when the client, naming or messaging capability, or delivery behavior changes; recheck before relying on a different installation"
@@ -509,7 +509,7 @@ entries:
     summary: "Dated request shapes rejected by strict backends; refresh when clients or providers change."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/knowledge/shared/gpt5-strict-backend-requests.md"}
-    updated: 2026-10-15
+    updated: 2026-11-13
     optional: true
     supersedes: []
     superseded_by: []
@@ -627,7 +627,7 @@ entries:
     summary: "Complete or transfer outstanding duties before migrating and retiring an Issue worktree."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/issue-close-out.md"}
-    updated: 2026-10-13
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/issue-dispatch-by-difficulty.md
@@ -638,7 +638,7 @@ entries:
     summary: "Confirm each dispatch selection and record provider, model, effort and reason."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/issue-dispatch-by-difficulty.md"}
-    updated: 2026-10-15
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/issue-in-herdr-worktree.md
@@ -649,7 +649,7 @@ entries:
     summary: "Choose direct development or a confirmed Herdr dispatch and keep issue ownership clear."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/issue-in-herdr-worktree.md"}
-    updated: 2026-10-13
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/llm-credentials.md
@@ -718,7 +718,7 @@ entries:
     summary: "Prove source and destination differ before moving or replacing assets."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/resolve-real-paths-before-moving.md"}
-    updated: 2026-10-19
+    updated: 2026-11-13
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/run-settings-from-config.md
@@ -729,7 +729,7 @@ entries:
     summary: "Resolve, record and reuse run configuration with an explicit override order."
     status: rejected
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/run-settings-from-config.md"}
-    updated: 2026-10-15
+    updated: 2026-11-13
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -742,7 +742,7 @@ entries:
     summary: "Screen boundary failures with data-driven fakes before applicable real acceptance."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/screen-with-scriptable-fakes.md"}
-    updated: 2026-10-23
+    updated: 2026-12-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/serve-the-coding-agent.md
@@ -753,7 +753,7 @@ entries:
     summary: "Adapt guidance, commands, isolation, trace and accounting to the project."
     status: rejected
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/serve-the-coding-agent.md"}
-    updated: 2026-10-24
+    updated: 2026-11-04
     adaptation: "Fill GUIDANCE, COMMANDS, ISOLATION, TRACE and ACCOUNTING for where the project's instructions and acceptance criteria live, which commands the coding agent calls, what keeps each run apart, where the run records are read, and where usage is recorded and the budget stops a run; the five pillars (guidance, tools, parallelism, trace, cost) are a review lens, not a feature list, and the parallelism part links speed-and-parallelism-by-measurement instead of repeating it; unnecessary for a project not built on a coding agent."
     optional: true
     supersedes: []
@@ -767,7 +767,7 @@ entries:
     summary: "Measure concurrency, remove repeated work and retain every required check."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/speed-and-parallelism-by-measurement.md"}
-    updated: 2026-10-23
+    updated: 2026-10-28
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/third-party-llm-compat-patches.md
@@ -778,7 +778,7 @@ entries:
     summary: "Fill PATCH_DIR for the project's patches or wrappers of third-party LLM tools; they run on every run and state that metrics, prompts and reasoning effort are unchanged."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/memory/shared/third-party-llm-compat-patches.md"}
-    updated: 2026-10-15
+    updated: 2026-11-13
     adaptation: "Fill PATCH_DIR; here a vendored tool is changed in its vendored copy and the change is recorded in its PROVENANCE.md."
     optional: true
     supersedes: []
@@ -860,7 +860,7 @@ entries:
     summary: "Check environment, branch model, adaptation sections and asset visibility."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/diagnose-environment.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -884,7 +884,7 @@ entries:
     summary: "Inspect local state and containers mounting this worktree."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/inspect-state.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -920,7 +920,7 @@ entries:
     summary: "Report only the status of explicitly declared credential requirements."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/probe-credentials.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -956,7 +956,7 @@ entries:
     summary: "Apply reviewed template upgrades with schema and identity-aware path migration."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/scripts/upgrade-template.sh"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1014,7 +1014,7 @@ entries:
     summary: "Directory boundary and registry-generated navigation."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/AGENTS.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1049,7 +1049,7 @@ entries:
     summary: "Adapt asset classes, storage roots and migration evidence."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/asset-lifecycle/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Adapt asset classes and storage roots; here result tables, figure data and reported numbers from code repositories."
     supersedes: []
     superseded_by: []
@@ -1085,7 +1085,7 @@ entries:
     summary: "Write Issues, PRs, comments and commits around reader decisions and traceable evidence."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/development-writing/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     supersedes: []
     superseded_by: []
@@ -1097,7 +1097,7 @@ entries:
     summary: "Implement, debug and refactor code with behavior-focused evidence."
     status: active
     source: {"url": "https://github.com/unclebob/ub-mode", "note": "Independently written selective adaptation"}
-    updated: 2026-11-29
+    updated: 2026-12-04
     supersedes: []
     superseded_by: []
     optional: true
@@ -1109,7 +1109,7 @@ entries:
     summary: "Scope, dispatch, protect acceptance inputs, integrate and close an Issue with explicit ownership."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/issue-workflow/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Fill dispatch/lifecycle slots and task/role/attempt mappings, coordinator reporting boundaries and Codex caller identity/isolation checks. Protect acceptance inputs with writer pause and explicit return, reconcile covered events and preserve recovery summaries through migration. Simple Issues target dev; declared parent integration records child targets, final dev PR and acceptance duties; here the local gate includes make check, check-shells.sh and diagnose-environment.sh."
     supersedes: []
     superseded_by: []
@@ -1121,7 +1121,7 @@ entries:
     summary: "Observe and recover long runs through the product public CLI."
     status: rejected
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/long-running-supervision/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Keep local adaptations in the trailing In this repository section for skills/memory; review other files per template-upgrade."
     optional: true
     supersedes: []
@@ -1159,7 +1159,7 @@ entries:
     summary: "Draft readable release narratives and audit rendered output, versions and upgrade paths."
     status: active
     source: {"commit": "d07f49d2f6e02ad531d920c8c8fb994f44e88971", "path": ".agents/skills/shared/release-doc-audit/SKILL.md"}
-    updated: unknown
+    updated: 2026-12-11
     adaptation: "Write and visually review standalone release narratives; adapt audience/type, repository URL, publication surface/image hosting, release-note ownership and RELEASE_HEADING. Keep paper release identity, adoption-state checks and version/registry/path/upgrade audits; project history and examples stay outside shared packages."
     supersedes: []
     superseded_by: []
@@ -1432,7 +1432,7 @@ entries:
     summary: "Validate development identities, naming, provenance, lifecycle and generated indexes."
     status: active
     source: {"issue": 133}
-    updated: 2026-10-28
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/check-development.sh
@@ -1443,7 +1443,7 @@ entries:
     summary: "Public development-plane registry and layout check."
     status: active
     source: {"issue": 133}
-    updated: 2026-10-28
+    updated: 2026-12-04
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/check-shells.sh
@@ -1477,7 +1477,7 @@ entries:
     summary: "Official publisher and venue kits and their authorities as last compiled by the retired smoke tests."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/knowledge/shared/official-latex-templates.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     refresh_after: "before a paper adopts one of these kits; the smoke tests that kept this list current were retired in v0.4.0"
@@ -1489,7 +1489,7 @@ entries:
     summary: "Dated ICLR 2027 facts and kit hashes; refresh at the decisions and the camera-ready instructions."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/knowledge/shared/venue-iclr-2027.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     refresh_after: "2026-12-16 (final decisions), and when the camera-ready instructions arrive (announced for mid-February 2027)"
@@ -1513,7 +1513,7 @@ entries:
     summary: "Dated NeurIPS 2026 poster sizes and print deadlines; recheck before ordering."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/knowledge/shared/venue-neurips-2026-poster.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     refresh_after: "before ordering a print, and before 2026-11-04 (the first order deadline)"
@@ -1525,7 +1525,7 @@ entries:
     summary: "Record shape for a venue's submission facts; unknown values stay UNKNOWN."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/knowledge/VENUE_TEMPLATE.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/knowledge/shared/paper-references/bibliographic-metadata-services.md
@@ -1536,7 +1536,7 @@ entries:
     summary: "Services, variables and secrets of the online reference audits."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/knowledge/shared/bibliographic-metadata-services.md"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     refresh_after: "when bibtex-updater or pybtex changes version in uv.lock, or when a service changes its API, rate limits or key requirements"
@@ -1560,7 +1560,7 @@ entries:
     summary: "Starter record a paper fills from its brief."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/brief.md"}
-    updated: 2026-10-20
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/paper-foundation/experiments.md
@@ -1571,7 +1571,7 @@ entries:
     summary: "Starter record of the paper's evidence questions."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/experiments.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/paper-foundation/paper-interfaces.md
@@ -1582,7 +1582,7 @@ entries:
     summary: "Starter record of the paper's interface macros; make check reads it."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/paper-interfaces.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/paper-foundation/results-ledger.md
@@ -1605,7 +1605,7 @@ entries:
     summary: "Starter record of the paper's venue, kit, budget, Overleaf and release tags."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/publication.md"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-dispatch-decisions.md
@@ -1628,7 +1628,7 @@ entries:
     summary: "Bound the CI Ubuntu mirror preflight and TeX install, and rerun runner DNS failures instead of bypassing required checks."
     status: active
     source: {"issue": 205}
-    updated: 2026-11-11
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-maintenance/derived-template-upgrade-command.md
@@ -1639,7 +1639,7 @@ entries:
     summary: "A derived template follows its upstream with the target release's command directory and keeps the inherited scripts byte-identical."
     status: active
     source: {"issue": 218, "upstream": "v0.1.34"}
-    updated: 2026-11-13
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-maintenance/paper-run-boundary.md
@@ -1650,7 +1650,7 @@ entries:
     summary: "The boundary between this template and paper-run (#152)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/paper-run-boundary.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-maintenance/paper-template-extension-boundary.md
@@ -1661,7 +1661,7 @@ entries:
     summary: "Why the paper template keeps inherited development, paper capabilities and product evidence in distinct boundaries."
     status: active
     source: {"issues": [195, 197], "commit": "80bfd1d"}
-    updated: 2026-11-05
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-maintenance/protected-case-branches.md
@@ -1672,7 +1672,7 @@ entries:
     summary: "This template's protected case branches and trackers (DEC-0014); a paper records its own."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/protected-case-branches.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-maintenance/rebuild-on-coding-template.md
@@ -1683,7 +1683,7 @@ entries:
     summary: "This template's v0.4.0 migration map; a paper made from the template deletes it."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/rebuild-on-coding-template.md"}
-    updated: 2026-10-26
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/memory/project/template-maintenance/repository-identity.md
@@ -1694,7 +1694,7 @@ entries:
     summary: "This template's name, description and branches."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/project/repository-identity.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/collaborator-content-byte-for-byte.md
@@ -1738,7 +1738,7 @@ entries:
     summary: "main, submission and blind from one source in a fixed order, each removing a layer."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/one-source-three-builds.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-build/page-budget-on-blind-build.md
@@ -1749,7 +1749,7 @@ entries:
     summary: "Set PAGE_BUDGET in the Makefile and fill PAGE_MARGIN in the trailing section; measured on the blind build."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/page-budget-on-blind-build.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     adaptation: "Set PAGE_BUDGET in the Makefile and fill PAGE_MARGIN in the trailing section; measured on the blind build."
@@ -1761,7 +1761,7 @@ entries:
     summary: "Fill MIN_FIGURE_TEXT, LAST_LINE_FILL and MAX_WORD_SPACE; look at and measure the rendered pages before calling a build done."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/post-build-visual-inspection.md"}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     adaptation: "Fill MIN_FIGURE_TEXT, LAST_LINE_FILL and MAX_WORD_SPACE; look at and measure the rendered pages before calling a build done."
@@ -1773,7 +1773,7 @@ entries:
     summary: "TeX binaries from an overridable TEXBIN; build leftovers stay out of tracked trees."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/tex-engine-from-texbin.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-figures/figure-deck-and-export.md
@@ -1806,7 +1806,7 @@ entries:
     summary: "Reported numbers only through interface macros with a manifest source; planned results are never observations."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/results-through-interface-macros.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-publication/official-venue-kit-unmodified.md
@@ -1817,7 +1817,7 @@ entries:
     summary: "Official kit for the exact venue and year, unmodified with its helper packages; a migration changes typesetting only."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/official-venue-kit-unmodified.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-publication/overleaf-paper-tree-only.md
@@ -1828,7 +1828,7 @@ entries:
     summary: "Overleaf receives HEAD:paper as a fast-forward checked by tree; never the root, never force."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/overleaf-paper-tree-only.md"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-publication/overleaf-tree-is-authoritative.md
@@ -1850,7 +1850,7 @@ entries:
     summary: "Take in Overleaf edits before writing and deliver to both sides together."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/sync-overleaf-before-editing.md"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-references/reference-integrity.md
@@ -1861,7 +1861,7 @@ entries:
     summary: "Identity and claim support are separate, occurrence-level obligations."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/reference-integrity.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-writing/claims-set-expected-results.md
@@ -1872,7 +1872,7 @@ entries:
     summary: "Each claim fixes its experiment and its expected result before the runs; a planned result is never written as an observation."
     status: active
     source: {"commit": "2b9f09f", "path": ".agents/memory/shared/paper-writing/claims-set-expected-results.md"}
-    updated: 2026-11-14
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-writing/experiments-argue-for-claims.md
@@ -1917,7 +1917,7 @@ entries:
     summary: "Keep undecided/in-progress work in visible PaperTODO, notes and Issues; unmarked prose and Limitations carry only verified facts and inherent boundaries."
     status: active
     source: {"commit": "3f80d3fe980311cf4e64b19d7810f39cf5760606", "path": ".agents/memory/shared/paper-writing/undecided-content-visible-placeholder.md"}
-    updated: 2026-12-02
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/memory/shared/paper-writing/writing-exemplar-archive.md
@@ -1940,7 +1940,7 @@ entries:
     summary: "Every SKILL.md front matter parses; make check re-parses them."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/memory/shared/skill-frontmatter-validity.md"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
   - path: .agents/notes/
@@ -1962,7 +1962,7 @@ entries:
     summary: "Rules of the reference ledger and its policy."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/references/AGENTS.md"}
-    updated: 2026-10-20
+    updated: 2026-11-16
     supersedes: []
     superseded_by: []
     adaptation: "Keep the ledger and policy rules; a paper adds its own reference conventions."
@@ -2053,7 +2053,7 @@ entries:
     summary: "Explicit exemptions for check-development-paths.py, each with its reason; printed when the check runs."
     status: active
     source: {"commit": "4bca5aa", "path": ".agents/scripts/project/check-development-paths.allow"}
-    updated: 2026-11-14
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     adaptation: "Fill one line per intentional exemption of this paper, with its reason."
@@ -2076,7 +2076,7 @@ entries:
     summary: "Teardown rules for the .project/ entries setup-project.sh creates (build is dropped); a paper adds a line for each entry it creates."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/migrate-project.rules"}
-    updated: 2026-10-20
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
     adaptation: "Teardown rules for the .project/ entries setup-project.sh creates (build is dropped); a paper adds a line for each entry it creates."
@@ -2088,7 +2088,7 @@ entries:
     summary: "This template's setup hook (creates .project/build/, reports the TeX tools); a paper adds its own setup lines."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/setup-project.sh"}
-    updated: 2026-10-20
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
     adaptation: "This template's setup hook (creates .project/build/, reports the TeX tools); a paper adds its own setup lines."
@@ -2100,7 +2100,7 @@ entries:
     summary: "Check skill front matter, record structure and vendored-file hashes against the registry."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-agent-content.py"}
-    updated: 2026-10-20
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
     language: python
@@ -2112,7 +2112,7 @@ entries:
     summary: "Read one build: log problems, main-text pages, PDF underscores, blind identity and leftovers."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-paper-build.py"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2124,7 +2124,7 @@ entries:
     summary: "Check the interface macros of paper/macros.tex against their record."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-paper-interfaces.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2136,7 +2136,7 @@ entries:
     summary: "Measure rendered pages: short last lines, stretched word spacing, early column ends and section height."
     status: active
     source: {"issue": 263}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2148,7 +2148,7 @@ entries:
     summary: "make check: build main and blind, run the build, reference, interface and content checks and the unit tests."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/paper-check.sh"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/paper-publication/overleaf-sync.sh
@@ -2170,7 +2170,7 @@ entries:
     summary: "make release-check: release gates of the blind and submission builds."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/release-check.sh"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/paper-references/bib_identity.py
@@ -2193,7 +2193,7 @@ entries:
     summary: "Bounded subprocess runner for the online reference audits."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/_bounded_run.py"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2205,7 +2205,7 @@ entries:
     summary: "Optional BibTeX format audit in the locked reference environment."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-bibtex-format.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2217,7 +2217,7 @@ entries:
     summary: "Optional validation of proposed BibTeX corrections."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-reference-corrections.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2229,7 +2229,7 @@ entries:
     summary: "Offline reference gate at draft, review and release strength."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-reference-integrity.py"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2241,7 +2241,7 @@ entries:
     summary: "Optional online metadata audit in the locked reference environment."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/check-reference-metadata.py"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2265,7 +2265,7 @@ entries:
     summary: "Locked dependencies of the optional reference checks (bibtex-updater, pybtex) and their licence inventory."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/reference-integrity"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/scripts/shared/paper-references/reference_env.py
@@ -2288,7 +2288,7 @@ entries:
     summary: "Record and migrate occurrence-level citation-support evidence."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/reference-evidence.py"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     language: python
@@ -2300,7 +2300,7 @@ entries:
     summary: "pybtex validator of one proposed BibTeX correction."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/_validate-bibtex-correction.py"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     language: python
@@ -2312,7 +2312,7 @@ entries:
     summary: "pybtex validator of a bibliography's format."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/scripts/_validate-bibtex-with-pybtex.py"}
-    updated: 2026-10-20
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     language: python
@@ -2358,7 +2358,7 @@ entries:
     summary: "Whitespace exceptions for vendored files that keep upstream bytes git diff --check would report; extend it when vendoring such a file."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/.gitattributes"}
-    updated: 2026-10-20
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/benchmark-radar/
@@ -2380,7 +2380,7 @@ entries:
     summary: "Scientific data figures and editable diagrams."
     status: active
     source: {"issue": 195}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-figures/sources/scientific-figure-workflow/
@@ -2391,7 +2391,7 @@ entries:
     summary: "House figure workflow, harvested from downstream papers and generalized; names no image provider."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/scientific-figure-workflow/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-foundation/
@@ -2413,7 +2413,7 @@ entries:
     summary: "Review before changing anything a control cue protects."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/control-review/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-foundation/sources/decision-packet/
@@ -2424,7 +2424,7 @@ entries:
     summary: "Prepare a Human decision and record it as a project memory record."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/decision-packet/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-16
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-foundation/sources/paper-interface-maintenance/
@@ -2435,7 +2435,7 @@ entries:
     summary: "Interface macros, the paper-interfaces record and manifest entries change together."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/paper-interface-maintenance/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-foundation/sources/paper-orientation/
@@ -2446,7 +2446,7 @@ entries:
     summary: "Session start and context recovery for a paper repository."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/paper-orientation/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-16
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-publication/
@@ -2457,7 +2457,7 @@ entries:
     summary: "Paper publication, Overleaf and posters."
     status: active
     source: {"issue": 195}
-    updated: 2026-11-04
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-publication/sources/poster-build/
@@ -2468,7 +2468,7 @@ entries:
     summary: "House skill for the optional poster/ product tree, harvested from a downstream paper and generalized."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/poster-build/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-publication/sources/publication-planning/
@@ -2479,7 +2479,7 @@ entries:
     summary: "Venue, page budget, builds and every Overleaf status, pull or push request."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/publication-planning/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-publication/sources/release-review/
@@ -2490,7 +2490,7 @@ entries:
     summary: "make release-check, the release PR from dev to main and the tag."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/release-review/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-references/
@@ -2501,7 +2501,7 @@ entries:
     summary: "Manuscript citation identity and claim support."
     status: active
     source: {"issue": 195}
-    updated: 2026-11-04
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-references/sources/citation-support-review/
@@ -2512,7 +2512,7 @@ entries:
     summary: "Occurrence-level citation support at Draft, Review and Release strength."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/citation-support-review/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-references/sources/reference-repair/
@@ -2523,7 +2523,7 @@ entries:
     summary: "Repair BibTeX identity, metadata, duplicates and versions."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/reference-repair/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-review/
@@ -2534,7 +2534,7 @@ entries:
     summary: "Manuscript consistency and peer-review triage."
     status: active
     source: {"issue": 195}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-review/sources/manuscript-consistency-review/
@@ -2545,7 +2545,7 @@ entries:
     summary: "Findings-only review of a version the Human names."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/manuscript-consistency-review/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-review/sources/openreview-review-collector/
@@ -2556,7 +2556,7 @@ entries:
     summary: "House skill harvested from downstream papers; collects reviews into a dossier and a revision queue."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/openreview-review-collector/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-16
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-writing/
@@ -2567,7 +2567,7 @@ entries:
     summary: "Paper writing, structure, language and proofreading."
     status: active
     source: {"issue": 195}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/skills/shared/paper-writing/sources/writing-reference-finder/
@@ -2578,7 +2578,7 @@ entries:
     summary: "House skill harvested from downstream papers; exemplars are never citations."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/skills/shared/writing-reference-finder/SKILL.md"}
-    updated: 2026-10-20
+    updated: 2026-11-16
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_adoption_states.py
@@ -2589,7 +2589,7 @@ entries:
     summary: "Builds the adoption states this template documents from its shipped files, checks them against the newest RELEASE_NOTES.md entry and upgrades a fresh paper from v0.4.1 to them; a paper made from the template deletes it."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_adoption_states.py"}
-    updated: 2026-10-26
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2685,7 +2685,7 @@ entries:
     summary: "Exercise upgrades preserving local paper content and evidence."
     status: active
     source: {"issue": 195}
-    updated: 2026-11-04
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
     language: python
@@ -2709,7 +2709,7 @@ entries:
     summary: "Guard the reviewed build entry, the uv floor and the retired-document check."
     status: active
     source: {"commit": "490f169ae81beaeb7ca2baa141c434b950272b67", "path": ".agents/tests/project/test_template_maintenance.py"}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .agents/tests/project/test_template_migrate.py
@@ -2756,7 +2756,7 @@ entries:
     summary: "Release-check leftovers coverage for per-author comments."
     status: active
     source: {"issue": 203}
-    updated: 2026-11-11
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2768,7 +2768,7 @@ entries:
     summary: "Unit tests of the shared scripts (page measurement)."
     status: active
     source: {"issue": 263}
-    updated: 2026-11-16
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2780,7 +2780,7 @@ entries:
     summary: "Unit tests of the shared scripts (paper interfaces)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_paper_interfaces.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2792,7 +2792,7 @@ entries:
     summary: "Unit tests of the shared scripts (overleaf sync)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_overleaf_sync.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2804,7 +2804,7 @@ entries:
     summary: "Unit tests of the shared scripts (bibtex correction helper)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_bibtex_correction_helper.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2816,7 +2816,7 @@ entries:
     summary: "Unit tests of the shared scripts (bibtex format helper)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_bibtex_format_helper.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2828,7 +2828,7 @@ entries:
     summary: "Unit tests of the shared scripts (reference corrections)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_reference_corrections.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2840,7 +2840,7 @@ entries:
     summary: "Unit tests of the shared scripts (reference evidence)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_reference_evidence.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2852,7 +2852,7 @@ entries:
     summary: "Unit tests of the shared scripts (reference integrity)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_reference_integrity.py"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     language: python
@@ -2864,7 +2864,7 @@ entries:
     summary: "Unit tests of the shared scripts (reference tool contract)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_reference_tool_contract.py"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     language: python
@@ -2876,7 +2876,7 @@ entries:
     summary: "Unit tests of the shared scripts (agent content)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_agent_content.py"}
-    updated: 2026-10-26
+    updated: 2026-12-02
     supersedes: []
     superseded_by: []
     language: python
@@ -2900,7 +2900,7 @@ entries:
     summary: "Unit tests of the shared scripts (upgrade template)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".agents/tests/test_upgrade_template.py"}
-    updated: 2026-10-26
+    updated: 2026-11-04
     supersedes: []
     superseded_by: []
     language: python
@@ -2959,7 +2959,7 @@ entries:
     summary: "Issue and PR templates and CI (template-check, paper-check, reference-validation); a paper keeps the job names its branch protection requires."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".github/workflows/paper-check.yml"}
-    updated: 2026-10-20
+    updated: 2026-12-02
     supersedes: []
     superseded_by: []
   - path: .github/workflows/reference-validation.yml
@@ -2970,7 +2970,7 @@ entries:
     summary: "Issue and PR templates and CI (template-check, paper-check, reference-validation); a paper keeps the job names its branch protection requires."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": ".github/workflows/reference-validation.yml"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: .pi
@@ -3004,7 +3004,7 @@ entries:
     summary: "Public build entry; set PAGE_BUDGET to the venue's limit (or none); kept by the paper, never merged."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": "Makefile"}
-    updated: 2026-10-20
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     adaptation: "Keep the targets and set PAGE_BUDGET; the release notes give the diff of every change, and the command never merges this file. A three-way merge inserted a block the paper already had (Issue #245)."
@@ -3029,7 +3029,7 @@ entries:
     summary: "Template release history stays in the template repository; a paper keeps its own release notes, one entry per release tag. The template's starting steps live in its `## Starting from this template` section."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": "RELEASE_NOTES.md"}
-    updated: 2026-10-26
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
   - path: paper/Makefile
@@ -3051,7 +3051,7 @@ entries:
     summary: "The first appendix, one file per appendix; replace with the paper's own appendices."
     status: active
     source: {"commit": "46d42e0", "path": "paper/appendix/a-example.tex"}
-    updated: 2026-11-14
+    updated: 2026-12-11
     supersedes: []
     superseded_by: []
     adaptation: "Replace the placeholder with the paper's own appendices; keep one file per appendix."
@@ -3063,7 +3063,7 @@ entries:
     summary: "The paper's author identity and its PaperIdentity strings."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": "paper/authors.tex"}
-    updated: 2026-10-20
+    updated: 2026-11-11
     supersedes: []
     superseded_by: []
   - path: paper/blind.tex
@@ -3085,7 +3085,7 @@ entries:
     summary: "Keep the required interface markers (PaperTODO, PaperNote, PaperIdentity, PaperTitle); add the paper's interfaces with markers."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": "paper/macros.tex"}
-    updated: 2026-10-20
+    updated: 2026-11-05
     supersedes: []
     superseded_by: []
     adaptation: "Keep the required interface markers (PaperTODO, PaperNote, PaperIdentity, PaperTitle); add the paper's interfaces with markers."
@@ -3097,7 +3097,7 @@ entries:
     summary: "Keep the build switches, the authors.tex input and the PaperMainTextEnd label; the document class, packages and sections are the paper's."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": "paper/main.tex"}
-    updated: 2026-10-20
+    updated: 2026-11-14
     supersedes: []
     superseded_by: []
     adaptation: "Keep the build switches, the authors.tex input and the PaperMainTextEnd label; the document class, packages and sections are the paper's."
@@ -3109,7 +3109,7 @@ entries:
     summary: "Display macros (paper-harness.sty with T1 encoding), per-author comments (author-comments.sty) and the venue-kit compatibility layer (compat.sty)."
     status: active
     source: {"commit": "3bd31fc03f997910971f42fdce0d43d8a7005b04", "path": "paper/style"}
-    updated: 2026-10-20
+    updated: 2026-11-15
     supersedes: []
     superseded_by: []
   - path: paper/submission.tex
