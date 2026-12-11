@@ -7,7 +7,7 @@
 ## 快速开始
 
 需要 TeX Live 提供的 `latexmk`、`pdflatex`、`bibtex`，检查还需要 `pdftotext`、`pdfinfo`。
-`uv` 可用时，worktree 初始化会把检查用的 Python 装进 `.project/venv`，`make check` 优先用它。
+`uv` 可用时，worktree 初始化会把检查用的 Python 装进 `.project/venv`，`make check` 优先用它（其次使用仓库根 `.venv`）。
 
 ```bash
 bash .agents/scripts/shared/setup-worktree.sh   # 每个 worktree 一次
