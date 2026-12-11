@@ -11,19 +11,24 @@ check() {
 check git --version
 check bash --version
 # The project's Python: AGENTS_PYTHON first, then a virtual environment at
-# .project/venv, then python3 on PATH. The same order holds in the other
-# inherited commands.
+# .project/venv, then .venv, then python3 on PATH. The same order holds in the
+# other inherited commands.
 python=${AGENTS_PYTHON:-}
 if [[ -z "$python" ]]; then
-  python=$root/.project/venv/bin/python3
-  [[ -x "$python" ]] || python=python3
+  if [[ -x "$root/.project/venv/bin/python3" ]]; then
+    python=$root/.project/venv/bin/python3
+  elif [[ -x "$root/.venv/bin/python3" ]]; then
+    python=$root/.venv/bin/python3
+  else
+    python=python3
+  fi
 fi
 if "$python" -I -c 'import yaml, markdown_it' >/dev/null 2>&1; then
   printf 'ok   %s -I -c "import yaml, markdown_it"\n' "$python"
 else
   printf 'FAIL %s -I -c "import yaml, markdown_it": PyYAML or markdown-it-py is missing for this interpreter\n' "$python"
   echo '     The development commands run Python in isolated mode (-I), which ignores user site-packages and PYTHONPATH.'
-  echo '     A virtual environment at .project/venv is used automatically while AGENTS_PYTHON stays unset.'
+  echo '     A virtual environment at .project/venv or .venv is used automatically while AGENTS_PYTHON stays unset.'
   echo "     Install both packages into that interpreter (python3 -m pip install 'PyYAML>=6.0,<7' 'markdown-it-py>=3,<5'),"
   echo '     or, where pip refuses an externally managed interpreter, create a virtual environment with them and'
   echo '     export AGENTS_PYTHON=<venv>/bin/python before running the commands.'
@@ -217,6 +222,57 @@ if [[ -f .github/workflows/template-check.yml ]]; then
   else
     echo 'skip last template-check run: gh is unauthenticated or this workflow has not run yet'
   fi
+fi
+
+if [[ -z "$repo" ]]; then
+  echo 'skip branch protection required_status_checks: selected repository unavailable'
+else
+  repo_slug=$(sed -E 's#^[a-z+]+://[^/]+/##; s#\.git$##; s#/$##' <<<"$repo")
+  protected_branches=(main)
+  [[ "$branch" == main ]] || protected_branches+=("$branch")
+  for protected_branch in "${protected_branches[@]}"; do
+    prot_checks=
+    rules_checks=
+    enforce_admins=false
+    prot_unreadable=0
+    rules_unreadable=0
+
+    prot_rc=0
+    prot_out=$(gh api "repos/$repo_slug/branches/$protected_branch/protection" 2>&1) || prot_rc=$?
+    if [[ $prot_rc == 0 ]]; then
+      if prot_checks=$(jq -r '[(.required_status_checks.checks // [] | .[].context), (.required_status_checks.contexts // [] | .[])] | map(select(type == "string" and length > 0)) | unique[]' <<<"$prot_out" 2>/dev/null); then
+        enforce_admins=$(jq -r '.enforce_admins.enabled // false' <<<"$prot_out" 2>/dev/null || echo false)
+      else
+        prot_checks=
+        prot_unreadable=1
+      fi
+    elif [[ "$prot_out" != *404* && "$prot_out" != *"Branch not protected"* && "$prot_out" != *"Not Found"* ]]; then
+      prot_unreadable=1
+    fi
+
+    rules_rc=0
+    rules_out=$(gh api "repos/$repo_slug/rules/branches/$protected_branch" 2>&1) || rules_rc=$?
+    if [[ $rules_rc == 0 ]]; then
+      if ! rules_checks=$(jq -r 'if type == "array" then [.[] | select(.type == "required_status_checks") | .parameters.required_status_checks // [] | .[].context] | map(select(type == "string" and length > 0)) | unique[] else error("not array") end' <<<"$rules_out" 2>/dev/null); then
+        rules_checks=
+        rules_unreadable=1
+      fi
+    elif [[ "$rules_out" != *404* && "$rules_out" != *"Not Found"* ]]; then
+      rules_unreadable=1
+    fi
+
+    all_checks=$(printf '%s\n%s\n' "$prot_checks" "$rules_checks" | awk 'NF' | LC_ALL=C sort -u | paste -sd ',' - | sed 's/,/, /g')
+    if [[ -n "$all_checks" ]]; then
+      admin_note=
+      [[ "$enforce_admins" == true ]] && admin_note=' (enforce_admins: true)'
+      printf 'warn branch protection on %s requires status checks (%s)%s: verify this matches issue-workflow <CI> (<LOCAL_CHECK> is the merge gate)\n' "$protected_branch" "$all_checks" "$admin_note"
+      echo '     Heavy or flaky hosted CI checks in required_status_checks can deadlock merges; review remote branch protection/rulesets manually.'
+    elif [[ $prot_unreadable == 1 || $rules_unreadable == 1 ]]; then
+      printf 'skip branch protection on %s: unable to read GitHub branch protection or rulesets (requires authenticated gh with read access)\n' "$protected_branch"
+    else
+      printf 'ok   branch protection on %s: no required_status_checks\n' "$protected_branch"
+    fi
+  done
 fi
 
 if [[ -f .project/home ]]; then

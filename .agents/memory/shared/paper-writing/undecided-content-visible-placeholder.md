@@ -74,7 +74,12 @@ real scientific boundaries.
 - Add `\PaperTODO{...}` where the item belongs and a line in the working note
   naming what is missing, who provides it and the Issue that tracks it.
 - When the item arrives, replace the placeholder with the content in the same
-  change that closes it, and update the note.
+  change that closes it, and update the note. When a companion code or
+  experiment repository defers open sub-Issues into a post-deadline umbrella
+  Issue and closes the original sub-Issues, update or resolve any
+  `\PaperTODO{...}` and `.agents/notes/` references to those closed Issue
+  numbers in the same milestone sync so no placeholder points at a closed
+  ticket.
 - Keep author comments only for words a reviewer wrote in one round. Answering
   one deletes it; converting one to pending work is `\PaperTODO` + note.
 - Keep unmarked prose, captions, tables, appendices and `Limitations` free of

@@ -5,6 +5,7 @@ spacing, columns that end early, and the height a section takes.
     page_measure.py last-lines    [--below 0.33] [--blocks]
     page_measure.py word-spacing  [--factor 1.8]
     page_measure.py column-gaps   [--lines 1.5] [--pair-limit 0.65]
+    page_measure.py overflows     [--tolerance 3.0]
     page_measure.py section-height --from TEXT [--to TEXT]
 
 Every command reads the line boxes of `pdftotext -bbox-layout` (poppler) and
@@ -439,6 +440,33 @@ def column_pair_gaps(lines: list[Line], pair_limit: float) -> tuple[list[tuple[i
     return found, last
 
 
+def overflows(pages: list[Page], body_lines: list[Line], tolerance: float = 3.0) -> list[tuple[Line, float, str]]:
+    """Detect lines protruding past the right text margin (for example unwrapped
+    \\multicolumn summary rows in wide tables) or a left column's gutter edge."""
+    if not body_lines:
+        return []
+    edges = geometry(body_lines)
+    text_left = min(left for left, _ in edges.values())
+    text_right = max(right for _, right in edges.values())
+    col1_right = edges.get(1, (0.0, text_right))[1]
+    col2_left = edges.get(2, (text_right, text_right))[0]
+    found: list[tuple[Line, float, str]] = []
+    for page in pages:
+        margin_right = max(text_right, page.width - text_left)
+        for line in sorted(page.lines, key=lambda l: (l.y0, l.x0)):
+            if PAGE_NUMBER.match(line.text.strip()):
+                continue
+            if line.x1 > margin_right + tolerance:
+                found.append((line, line.x1 - margin_right, "right-margin"))
+            elif (
+                len(edges) >= 2
+                and line.x0 < col1_right
+                and col1_right + tolerance < line.x1 < col2_left - 2.0
+            ):
+                found.append((line, line.x1 - col1_right, "column-gutter"))
+    return found
+
+
 def section_height(lines: list[Line], start: str, stop: str | None) -> tuple[Line, Line | None, float, float]:
     sequence = ordered(lines)
     begin = next((i for i, line in enumerate(sequence) if start in line.text), None)
@@ -504,6 +532,10 @@ def main() -> int:
     three.add_argument("--lines", type=float, default=1.5, help="list gaps above this many lines")
     three.add_argument("--pair-limit", type=float, default=None,
                        help="also list non-last pages where left/right column bottoms differ by more than this many lines")
+    five = commands.add_parser("overflows", parents=[common],
+                               help="lines protruding past the column gutter or right text margin")
+    five.add_argument("--tolerance", type=float, default=3.0,
+                      help="excess width in pt beyond the text boundary before listing (default 3.0)")
     four = commands.add_parser("section-height", parents=[common], help="the column height a section takes")
     four.add_argument("--from", dest="start", required=True, help="text of the section's heading line")
     four.add_argument("--to", dest="stop", help="text of the first line after it; default the next heading")
@@ -551,6 +583,12 @@ def main() -> int:
             for page, shorter, diff in pairs:
                 print(f"p{page} pair  col {shorter} shorter by {diff:.2f} lines")
             print(f"{len(pairs)} page(s) with left/right bottom difference above {args.pair_limit:.2f} lines")
+    elif args.command == "overflows":
+        found = overflows(pages, lines, args.tolerance)
+        for line, excess, kind in found:
+            loc = where(line, columns) if line.column else f"p{line.page} span"
+            print(f"{loc}  {kind} +{excess:.1f}pt  {line.text}")
+        print(f"{len(found)} overflowing line(s) beyond {args.tolerance:.1f}pt tolerance")
     else:
         head, stop, share, count = section_height(lines, args.start, args.stop)
         print(f"from {where(head, columns)}: {head.text}")

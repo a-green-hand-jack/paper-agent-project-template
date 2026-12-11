@@ -26,7 +26,7 @@ import test_reference_integrity as reference_tests  # noqa: E402  # its fixtures
 ROOT = Path(__file__).resolve().parents[3]
 PLACEHOLDER_ERROR = "still declares the template placeholder"
 # Variables a calling make or shell may set that would change a state's gates.
-CALLER_VARIABLES = ("PAGE_BUDGET", "BUILD_DIR", "MAKEFLAGS", "MAKELEVEL", "MFLAGS", "PYTHONPYCACHEPREFIX")
+CALLER_VARIABLES = ("PAGE_BUDGET", "RELEASE_PROFILE", "BUILD_DIR", "MAKEFLAGS", "MAKELEVEL", "MFLAGS", "PYTHONPYCACHEPREFIX")
 ENTRIES = 100
 # The release a paper is upgraded from with upgrade-template.sh.
 UPGRADE_SOURCE = "v0.4.12"
@@ -289,6 +289,73 @@ class AdoptionStateTests(unittest.TestCase):
                 errors = [line for line in anonymity.splitlines() if line.startswith("ERROR")]
                 self.assertTrue(errors)
                 self.assertEqual([line for line in errors if PLACEHOLDER_ERROR not in line], [], anonymity)
+
+
+class MilestoneProfileTests(unittest.TestCase):
+    def test_milestone_release_profile_passes_with_draft_references_while_submission_blocks(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="milestone-profile-") as name:
+            root = Path(name) / "paper"
+            shipped_tree(root)
+            start_paper(root)
+            (root / "paper/authors.tex").write_text(
+                "\\PaperIdentity{Ada Lovelace}\n\\PaperIdentity{Analytical Engine Institute}\n"
+                "\\newcommand{\\PaperAuthors}{Ada Lovelace\\\\Analytical Engine Institute}\n",
+                encoding="utf-8",
+            )
+            for tex in (root / "paper").rglob("*.tex"):
+                text = tex.read_text(encoding="utf-8")
+                if tex.name == "macros.tex":
+                    text = text.replace("{TODO Paper Title}", "{Milestone Paper Title}")
+                    text = re.sub(
+                        r"(\\providecommand\{\\(?!PaperTODO|PaperNote)[A-Za-z]+\})\{\\PaperTODO\{[^{}]*\}\}",
+                        r"\1{MilestoneValue}",
+                        text,
+                    )
+                else:
+                    text = re.sub(
+                        r"\\Paper(?:TODO|Note)\{(?:[^{}]|\{[^{}]*\})*\}",
+                        "Resolved milestone prose.",
+                        text,
+                    )
+                    text = re.sub(r"(?m)^TODO$", "Resolved milestone section prose.", text)
+                tex.write_text(text, encoding="utf-8")
+            keys = existing_bibliography(root)
+            usages = [{"citation_key": key, "manuscript_location": "paper/sections/02_intro.tex",
+                       "classification": "background", "human_review_state": "pending"} for key in keys]
+            (root / ".agents/references/ledger.json").write_text(
+                reference_tests.ledger(
+                    [reference_tests.reference(key, status="unverified", review="pending") for key in keys],
+                    usages=usages,
+                ),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [sys.executable, ".agents/scripts/shared/paper-references/reference_evidence.py", "migrate"],
+                cwd=root, check=True, capture_output=True, text=True,
+            )
+            environment = offline_environment(stub_uv(Path(name) / "bin").parent)
+            environment["PAGE_BUDGET"] = "9"
+
+            milestone_env = dict(environment, RELEASE_PROFILE="milestone")
+            milestone = subprocess.run(
+                ["make", "release-check"], cwd=root, env=milestone_env, capture_output=True, text=True, check=False
+            )
+            self.assertEqual(milestone.returncode, 0, milestone.stdout[-4000:] + milestone.stderr[-2000:])
+            self.assertIn("OK make release-check (profile: milestone)", milestone.stdout)
+            self.assertIn("before any external submission", milestone.stdout)
+
+            submission = subprocess.run(
+                ["make", "release-check"], cwd=root, env=environment, capture_output=True, text=True, check=False
+            )
+            self.assertNotEqual(submission.returncode, 0)
+            self.assertIn("references", failed_steps(submission.stdout))
+
+            invalid_env = dict(environment, RELEASE_PROFILE="invalid")
+            invalid = subprocess.run(
+                ["make", "release-check"], cwd=root, env=invalid_env, capture_output=True, text=True, check=False
+            )
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn("unknown RELEASE_PROFILE", invalid.stdout)
 
 
 def release_entries() -> list[tuple[str, str]]:

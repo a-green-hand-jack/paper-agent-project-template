@@ -305,7 +305,15 @@ def load_ledger(path: Path) -> dict[str, Any]:
     return data
 
 
-def validate_reference_record(record: Any, profile: str, index: int) -> tuple[int, str | None]:
+def validate_reference_record(
+    record: Any,
+    profile: str,
+    index: int,
+    *,
+    bib_fingerprints: dict[str, str] | None = None,
+    is_uncited: bool = False,
+    uncited_unresolved: list[str] | None = None,
+) -> tuple[int, str | None]:
     label = f"ledger references[{index}]"
     if not isinstance(record, dict):
         return error(f"{label} must be an object"), None
@@ -351,10 +359,69 @@ def validate_reference_record(record: Any, profile: str, index: int) -> tuple[in
     if not isinstance(rationale, str):
         code |= error(f"{label}.human_review.rationale must be a string")
 
+    reviewed_mismatch = verification.get("reviewed_mismatch")
+    if reviewed_mismatch is not None:
+        rm_label = f"{label}.verification.reviewed_mismatch"
+        if not isinstance(reviewed_mismatch, dict):
+            code |= error(f"{rm_label} must be an object")
+        else:
+            allowed_rm = {"status", "fields", "rationale", "bibtex_fingerprint", "fingerprint"}
+            extra_rm = sorted(set(reviewed_mismatch) - allowed_rm)
+            if extra_rm:
+                code |= error(f"{rm_label} has unsupported keys: {', '.join(extra_rm)}")
+            rm_status = reviewed_mismatch.get("status")
+            rm_status_norm = ""
+            if not nonempty(rm_status):
+                code |= error(f"{rm_label}.status must be a non-empty string")
+            else:
+                rm_status_norm = rm_status.strip().lower()
+                if rm_status_norm == "verified" or any(
+                    token in rm_status_norm for token in ("api_error", "timeout", "rate_limit", "infrastructure")
+                ):
+                    code |= error(f"{rm_label}.status cannot exempt '{rm_status_norm}'")
+            rm_fields = reviewed_mismatch.get("fields")
+            if not isinstance(rm_fields, list) or not all(nonempty(item) for item in rm_fields):
+                code |= error(f"{rm_label}.fields must be an array of non-empty strings")
+            elif len(rm_fields) != len(set(rm_fields)):
+                code |= error(f"{rm_label}.fields must not contain duplicates")
+            if not nonempty(reviewed_mismatch.get("rationale")):
+                code |= error(f"{rm_label}.rationale must be a non-empty string")
+            rm_bib_fp = reviewed_mismatch.get("bibtex_fingerprint")
+            rm_alias_fp = reviewed_mismatch.get("fingerprint")
+            if rm_bib_fp is not None and rm_alias_fp is not None and rm_bib_fp != rm_alias_fp:
+                code |= error(f"{rm_label} has conflicting bibtex_fingerprint and fingerprint")
+            rm_fp = rm_bib_fp if rm_bib_fp is not None else rm_alias_fp
+            fp_valid = isinstance(rm_fp, str) and bool(re.fullmatch(r"sha256:[0-9a-f]{64}", rm_fp))
+            if not fp_valid:
+                code |= error(f"{rm_label}.bibtex_fingerprint must be sha256:<64 hex digits>")
+            if status != "verified":
+                code |= error(f"reference {key or index} cannot carry reviewed_mismatch unless verified")
+            if "hallucinat" in rm_status_norm:
+                if review_state != "human-confirmed":
+                    code |= error(
+                        f"reference {key or index} reviewed_mismatch for '{rm_status_norm}' requires human-confirmed review"
+                    )
+            elif review_state not in {"human-confirmed", "agent-resolved"}:
+                code |= error(
+                    f"reference {key or index} reviewed_mismatch requires agent-resolved or human-confirmed review"
+                )
+            if fp_valid and bib_fingerprints is not None and key in bib_fingerprints and bib_fingerprints[key] != rm_fp:
+                if profile == "release":
+                    code |= error(
+                        f"reference {key} reviewed_mismatch fingerprint is stale for release (BibTeX entry changed)"
+                    )
+                else:
+                    warning(
+                        f"reference {key} reviewed_mismatch fingerprint is stale (BibTeX entry changed); re-audit or update"
+                    )
+
+    unresolved_uncited = False
     if status == "problematic":
         code |= error(f"reference {key or index} is problematic")
     elif status == "unverified":
-        if profile == "release":
+        if is_uncited and key is not None and uncited_unresolved is not None:
+            unresolved_uncited = True
+        elif profile == "release":
             code |= error(f"reference {key or index} remains unverified for release")
         else:
             warning(f"reference {key or index} is unverified")
@@ -372,9 +439,17 @@ def validate_reference_record(record: Any, profile: str, index: int) -> tuple[in
     elif review_state == "agent-resolved" and not nonempty(rationale):
         code |= error(f"reference {key or index} agent resolution lacks rationale")
     elif profile == "release" and review_state not in {"human-confirmed", "agent-resolved"}:
-        code |= error(f"reference {key or index} lacks resolved identity review for release")
+        if is_uncited and key is not None and uncited_unresolved is not None:
+            unresolved_uncited = True
+        else:
+            code |= error(f"reference {key or index} lacks resolved identity review for release")
     elif review_state == "pending":
-        warning(f"reference {key or index} awaits Human review")
+        if is_uncited and key is not None and uncited_unresolved is not None:
+            unresolved_uncited = True
+        else:
+            warning(f"reference {key or index} awaits Human review")
+    if unresolved_uncited and key is not None and uncited_unresolved is not None and key not in uncited_unresolved:
+        uncited_unresolved.append(key)
     return code, key
 
 
@@ -742,6 +817,13 @@ def check_without_ledger(root: Path, bibliography: Path, bib_keys: list[str]) ->
     cited = cited_keys(root)
     for key in sorted(cited - bib_set):
         code |= error(f"paper cites a key missing from BibTeX: {key}")
+    has_tex = (root / "paper").is_dir() and any((root / "paper").rglob("*.tex"))
+    uncited = [key for key in dict.fromkeys(bib_keys) if key not in cited] if has_tex else []
+    if uncited:
+        warning(
+            f"{len(uncited)} entries of {bibliography.relative_to(root).as_posix()} are never cited: "
+            f"{', '.join(uncited)}; remove unused entries or cite them"
+        )
 
     if code == 0:
         print(
@@ -765,7 +847,9 @@ def check(root: Path, profile: str) -> int:
         ledger_path = project_path(root, policy["ledger"], "ledger")
         if not bibliography.is_file():
             raise IntegrityError(f"missing bibliography: {bibliography.relative_to(root)}")
-        bib_keys = bibtex_keys(bibliography.read_text(encoding="utf-8"))
+        parsed_entries = bibtex_entries(bibliography.read_text(encoding="utf-8"))
+        bib_keys = [key for key, _ in parsed_entries]
+        bib_fingerprints = {key: bibtex_fingerprint(entry) for key, entry in parsed_entries}
     except (IntegrityError, OSError) as exc:
         return error(str(exc))
 
@@ -788,9 +872,23 @@ def check(root: Path, profile: str) -> int:
     for key in duplicate_values(bib_keys):
         code |= error(f"duplicate BibTeX citation key: {key}")
 
+    cited = cited_keys(root)
+    has_tex = (root / "paper").is_dir() and any((root / "paper").rglob("*.tex"))
+    uncited_keys = [key for key in dict.fromkeys(bib_keys) if key not in cited] if has_tex else []
+    uncited_set = set(uncited_keys)
+    uncited_unresolved: list[str] = []
+
     ledger_keys: list[str] = []
     for index, record in enumerate(ledger["references"]):
-        record_code, key = validate_reference_record(record, profile, index)
+        rec_key = record.get("citation_key") if isinstance(record, dict) else None
+        record_code, key = validate_reference_record(
+            record,
+            profile,
+            index,
+            bib_fingerprints=bib_fingerprints,
+            is_uncited=bool(nonempty(rec_key) and rec_key in uncited_set),
+            uncited_unresolved=uncited_unresolved,
+        )
         code |= record_code
         if key is not None:
             ledger_keys.append(key)
@@ -803,9 +901,27 @@ def check(root: Path, profile: str) -> int:
         code |= error(f"BibTeX citation key missing from reference ledger: {key}")
     for key in sorted(ledger_set - bib_set):
         code |= error(f"reference ledger key missing from BibTeX: {key}")
-    cited = cited_keys(root)
     for key in sorted(cited - bib_set):
         code |= error(f"paper cites a key missing from BibTeX: {key}")
+
+    if uncited_keys:
+        bib_rel = Path(policy["bibliography"]).as_posix()
+        unresolved_in_bib = [key for key in uncited_keys if key in set(uncited_unresolved)]
+        verified_uncited = [key for key in uncited_keys if key in ledger_set and key not in set(unresolved_in_bib)]
+        if profile == "release":
+            if unresolved_in_bib:
+                code |= error(
+                    f"{len(unresolved_in_bib)} entries of {bib_rel} are never cited and remain unverified/unreviewed "
+                    f"for release: {', '.join(unresolved_in_bib)}; remove them or cite and verify them"
+                )
+            if verified_uncited:
+                warning(f"{len(verified_uncited)} verified entries of {bib_rel} are never cited: {', '.join(verified_uncited)}")
+        else:
+            detail = f" ({len(unresolved_in_bib)} unverified/pending)" if unresolved_in_bib else ""
+            warning(
+                f"{len(uncited_keys)} entries of {bib_rel} are never cited{detail}: "
+                f"{', '.join(uncited_keys)}; remove unused entries or cite them"
+            )
 
     ledger_version = ledger.get("schema_version")
     if ledger_version == LEDGER_SCHEMA:

@@ -57,7 +57,10 @@ Human includes them in the scope.
    (such as `W–T–L`), cost unit, and generic component/role capitalization in
    the main text matches the corresponding appendix summary tables, per-task
    breakdowns, captions, and each appendix's opening back-reference to its
-   main-text section.
+   main-text section, and verify structural alignment (topic count, subsection
+   grouping and order) between main-text sections (such as `Related Work`,
+   `Method` and `Experiments`) and their companion appendix sections after any
+   main-text merge or reordering.
 8. Compare figures and tables with their captions, body references, values,
    terminology, visual positions and stated takeaways. Check that main-text
    float numbers increase monotonically and that the main text cites appendix
@@ -68,12 +71,22 @@ Human includes them in the scope.
    claim support.
 10. Identify logical contradictions, unsupported cross-section transitions,
     repeated explanations that disagree, conclusions that exceed reported
-    evidence, and negative evidence hidden by stronger later wording.
+    evidence, and negative evidence hidden by stronger later wording. Explicitly
+    check that: (a) consecutive experiment subsections open with clear narrative
+    relays rather than disconnected cold starts; (b) `Experimental Setup` and
+    result subsections match bidirectionally (every evaluated protocol is
+    introduced in Setup, and appendix-only micro-controls or internal terms do
+    not leak into main tables or prose); (c) `Limitations` transitions into
+    `Conclusion` with restrained framing rather than a hard cut or defensive
+    absolutes such as `only reflect`; and (d) the manuscript's closing sentence
+    centers on the paper's core contribution and echoes the title and abstract
+    rather than shifting focus to an auxiliary external component.
 11. Scan all unmarked prose (body text, captions, table cells, appendices and
     `Limitations` / `Conclusion`) outside `\PaperTODO{}` and `\AuthorComment`
     for leaked work-in-progress or process-narration wording (such as `so far`,
     `completed tasks`/`runs`, `pending verification`, `remains under
-    investigation`, `will be added`, or internal Issue numbers) and for
+    investigation`, `will be added`, internal Issue numbers, or parenthetical
+    Git commit short-SHAs outside verbatim reproduced source appendices) and for
     resolvable development-time TODOs (unfinished ablations, uninvestigated
     anomalies, pending re-runs) mistakenly framed as `Limitations`
     ([`undecided-content-visible-placeholder`](../../../../../memory/shared/paper-writing/undecided-content-visible-placeholder.md)).
