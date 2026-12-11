@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 LOG_PATTERNS = (
@@ -34,6 +35,12 @@ DECLARATION = re.compile(r"\\" + DEFINERS + r"\*?\s*(?:\{\s*\\([A-Za-z@]+)\s*\}|
 AUTHOR_COMMENT_CALL = re.compile(r"\\AuthorComment(?![A-Za-z@])")
 UNDERSCORE_TOKEN = re.compile(r"[A-Za-z0-9.:/-]*[A-Za-z0-9](?:\\_[A-Za-z0-9.:/-]*[A-Za-z0-9])+")
 SOURCE_SUFFIXES = {".tex", ".sty", ".cls", ""}
+UNREFERENCED_DATA_SUFFIXES = {
+    ".csv", ".tsv", ".json", ".jsonl", ".yaml", ".yml", ".md",
+    ".py", ".sh", ".ipynb", ".parquet", ".db", ".sqlite", ".log",
+}
+XHTML_NS = "{http://www.w3.org/1999/xhtml}"
+PAGE_NUM_RE = re.compile(r"^(\d+|[ivxlcdm]+)$", re.IGNORECASE)
 
 
 def job_files(build_dir: Path, job: str) -> dict[str, Path]:
@@ -321,13 +328,130 @@ def cmd_leftovers(args: argparse.Namespace) -> int:
     return failed
 
 
+def all_recorded_inputs(files: dict[str, Path], paper: Path) -> set[Path]:
+    """Every file under paper/ that the build recorder (.fls) opened."""
+    if not files["fls"].is_file():
+        raise SystemExit(f"ERROR missing {files['fls']}; build the job first")
+    pwd = paper
+    opened: set[Path] = set()
+    for line in lines_of(files["fls"]):
+        if line.startswith("PWD "):
+            pwd = Path(line[4:])
+        elif line.startswith("INPUT "):
+            raw = Path(line[6:])
+            candidate = (raw if raw.is_absolute() else pwd / raw).resolve()
+            try:
+                candidate.relative_to(paper)
+            except ValueError:
+                continue
+            opened.add(candidate)
+    return opened
+
+
+def unreferenced_paper_files(paper: Path, opened: set[Path]) -> list[Path]:
+    """Development metadata, data or script files sitting under paper/ that
+    neither the build recorder nor any active paper source references."""
+    candidates = [
+        path.resolve()
+        for path in sorted(paper.rglob("*"))
+        if path.is_file() and path.suffix.lower() in UNREFERENCED_DATA_SUFFIXES
+    ]
+    if not candidates:
+        return []
+    haystack_parts: list[str] = []
+    for source in sorted(paper.rglob("*")):
+        if not source.is_file():
+            continue
+        if source.suffix in {".tex", ".sty", ".cls", ".bib"} or source.name == "Makefile":
+            text = source.read_text(encoding="utf-8", errors="replace")
+            haystack_parts.append(active(text) if source.suffix in {".tex", ".sty", ".cls"} else text)
+    haystack = "\n".join(haystack_parts)
+    unreferenced: list[Path] = []
+    for candidate in candidates:
+        if candidate in opened:
+            continue
+        rel = candidate.relative_to(paper).as_posix()
+        if rel in haystack or candidate.name in haystack:
+            continue
+        unreferenced.append(candidate)
+    return unreferenced
+
+
+def pdf_bbox_xml(pdf: Path) -> str:
+    if shutil.which("pdftotext") is None:
+        raise SystemExit("ERROR pdftotext is required (poppler-utils)")
+    if not pdf.is_file():
+        raise SystemExit(f"ERROR missing {pdf}; build the job first")
+    return subprocess.run(["pdftotext", "-bbox-layout", str(pdf), "-"], check=True, capture_output=True, text=True).stdout
+
+
+def right_margin_overflows(xml: str, tolerance: float = 4.0) -> list[tuple[int, float, str]]:
+    """Advisory check for lines protruding past the page's right text margin."""
+    clean = re.sub(r"<!DOCTYPE[^>]*>", "", xml)
+    root = ET.fromstring(clean)
+    all_x0: list[float] = []
+    all_x1: list[float] = []
+    parsed_pages: list[tuple[int, float, list[tuple[float, float, str]]]] = []
+    for number, page in enumerate(root.iter(XHTML_NS + "page"), 1):
+        width = float(page.get("width", "0"))
+        page_lines: list[tuple[float, float, str]] = []
+        for elem in page.iter(XHTML_NS + "line"):
+            words = [w.text or "" for w in elem.iter(XHTML_NS + "word") if (w.text or "").strip()]
+            if not words:
+                continue
+            text = " ".join(words)
+            if PAGE_NUM_RE.match(text.strip()):
+                continue
+            x0, x1 = float(elem.get("xMin", "0")), float(elem.get("xMax", "0"))
+            page_lines.append((x0, x1, text))
+            all_x0.append(x0)
+            all_x1.append(x1)
+        parsed_pages.append((number, width, page_lines))
+    if len(all_x0) < 3:
+        return []
+    ordered_x0 = sorted(all_x0)
+    ordered_x1 = sorted(all_x1)
+    p05_left = ordered_x0[int(0.05 * (len(ordered_x0) - 1))]
+    p75_right = ordered_x1[int(0.75 * (len(ordered_x1) - 1))]
+    findings: list[tuple[int, float, str]] = []
+    for number, width, page_lines in parsed_pages:
+        boundary = max(p75_right, width - p05_left) if width > 0 else p75_right
+        for _, x1, text in page_lines:
+            if x1 > boundary + tolerance:
+                findings.append((number, x1 - boundary, text))
+    return findings
+
+
+def cmd_hygiene(args: argparse.Namespace) -> int:
+    """Advisory warnings for unreferenced data/metadata files under paper/ and
+    lines overflowing the right text margin (never fails existing builds)."""
+    files = job_files(args.build_dir, args.job)
+    opened = all_recorded_inputs(files, args.paper)
+    unreferenced = unreferenced_paper_files(args.paper, opened)
+    for path in unreferenced:
+        print(
+            f"WARN {args.job}: unreferenced file in paper/: {shown(path, args.paper)}; "
+            "move development metadata or scripts to .agents/ or reference it explicitly"
+        )
+    overflows = right_margin_overflows(pdf_bbox_xml(files["pdf"]))
+    for page_no, excess, text in overflows:
+        snippet = text.strip()[:60]
+        print(
+            f"WARN {args.job}: page {page_no} line overflows right text margin by {excess:.1f}pt "
+            f"('{snippet}'); inspect wide tables/\\multicolumn or run page_measure.py overflows"
+        )
+    if not unreferenced and not overflows:
+        print(f"OK {args.job}: paper/ tree hygiene and page right margins clean")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, required=True)
     parser.add_argument("--paper", type=Path, default=Path("paper"))
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func in (("log", cmd_log), ("pages", cmd_pages), ("underscores", cmd_underscores),
-                       ("identity", cmd_identity), ("leftovers", cmd_leftovers)):
+                       ("identity", cmd_identity), ("leftovers", cmd_leftovers), ("hygiene", cmd_hygiene)):
         command = sub.add_parser(name)
         command.add_argument("job")
         command.set_defaults(func=func)

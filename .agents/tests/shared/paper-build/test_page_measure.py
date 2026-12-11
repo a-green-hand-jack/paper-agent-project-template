@@ -153,6 +153,23 @@ class PageMeasureTest(unittest.TestCase):
         self.assertEqual([(p, col) for p, col, _ in found], [(2, 2)])
         self.assertAlmostEqual(found[0][2], 1.0)
 
+    def test_overflows_flags_right_margin_and_gutter_protrusions(self) -> None:
+        rows = [line(100 + 12 * i, spaced(50, 290, 8, 3)) for i in range(15)]
+        rows += [line(100 + 12 * i, spaced(310, 550, 8, 3)) for i in range(15)]
+        rows.append(line(320, [(50, 302, "gutter_overflow")]))
+        rows.append(line(340, [(50, 585, "wide_multicolumn_summary_overflow")]))
+        pages = measure.parse(document([page(rows)]), 1)
+        measure.assign_columns(pages, 2)
+        body_lines = measure.body(pages)
+        found = measure.overflows(pages, body_lines, 3.0)
+        self.assertEqual(
+            [(item[0].text, round(item[1], 1), item[2]) for item in found],
+            [
+                ("gutter_overflow", 12.0, "column-gutter"),
+                ("wide_multicolumn_summary_overflow", 35.0, "right-margin"),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

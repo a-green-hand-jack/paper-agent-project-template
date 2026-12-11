@@ -129,6 +129,39 @@ class AuthorCommentLeftovers(unittest.TestCase):
                 result = module.cmd_leftovers(arguments)
             self.assertEqual(result, 0, output.getvalue())
 
+    def test_hygiene_warns_on_unreferenced_data_files_and_right_margin_overflow(self) -> None:
+        module = checker()
+        with tempfile.TemporaryDirectory() as directory:
+            paper = Path(directory) / "paper"
+            main = paper / "main.tex"
+            orphan_csv = paper / "splits/tasks.csv"
+            used_csv = paper / "tables/used.csv"
+            orphan_csv.parent.mkdir(parents=True)
+            used_csv.parent.mkdir(parents=True)
+            main.write_text("\\input{tables/used.csv}\n", encoding="utf-8")
+            orphan_csv.write_text("id,split\n1,train\n", encoding="utf-8")
+            used_csv.write_text("id,score\n1,0.9\n", encoding="utf-8")
+            fls = paper / "aux/main/main.fls"
+            fls.parent.mkdir(parents=True)
+            fls.write_text(f"INPUT {main}\n", encoding="utf-8")
+            module.pdf_bbox_xml = lambda pdf: (
+                '<html xmlns="http://www.w3.org/1999/xhtml"><body><doc>'
+                '<page width="600" height="800"><flow><block>'
+                '<line xMin="50" yMin="100" xMax="550" yMax="110"><word xMin="50" yMin="100" xMax="550" yMax="110">ok1</word></line>'
+                '<line xMin="50" yMin="112" xMax="550" yMax="122"><word xMin="50" yMin="112" xMax="550" yMax="122">ok2</word></line>'
+                '<line xMin="50" yMin="124" xMax="550" yMax="134"><word xMin="50" yMin="124" xMax="550" yMax="134">ok3</word></line>'
+                '<line xMin="50" yMin="140" xMax="590" yMax="150"><word xMin="50" yMin="140" xMax="590" yMax="150">multicolumn_overflow_row</word></line>'
+                "</block></flow></page></doc></body></html>"
+            )
+            arguments = argparse.Namespace(build_dir=paper, job="main", paper=paper)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = module.cmd_hygiene(arguments)
+            self.assertEqual(result, 0, output.getvalue())
+            self.assertIn("unreferenced file in paper/: paper/splits/tasks.csv", output.getvalue())
+            self.assertNotIn("used.csv", output.getvalue())
+            self.assertIn("page 1 line overflows right text margin by 40.0pt ('multicolumn_overflow_row')", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

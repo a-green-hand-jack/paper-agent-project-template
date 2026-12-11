@@ -1430,3 +1430,13 @@ Herdr's own reopen and remove commands, as the skill says.
 Work directly in `dev` by default. Before any new Herdr worktree dispatch,
 ask whether to dispatch and confirm the agent, concrete model and thinking
 level; do not select or fall back automatically.
+
+- **Cross-repository milestone convergence (paper + companion code/experiment
+  repository; upstream feedback `coding-agent-project-template#229`):** At a
+  submission sprint cutoff, create paired deadline labels (such as
+  `before-<date>` and `after-<date>`) in both repositories, keep each side's
+  open list converged to one active pre-deadline mainline tracker plus one
+  bidirectionally linked post-deadline umbrella Issue (tagging deferred
+  sub-Issues `after-<date>` with a pointer comment before closing), and update
+  every `\PaperTODO{...}` and `.agents/notes/` reference so no placeholder in
+  the paper repository points to a closed sub-Issue.

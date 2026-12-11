@@ -115,6 +115,13 @@ panel):
   use the paper's defined standard abbreviations on interior category axes
   (stating the full names in the caption) so long method names do not consume
   the panel width or compress data bars.
+- **Absolute-scale fidelity on cross-system cost and resource bars.** When a
+  stacked bar chart compares resource consumption (such as model request counts,
+  tokens or effective compute/model time) across systems or conditions and total
+  magnitude differs across systems, use absolute units on the primary axis so
+  both cross-system scale differences and within-system component breakdown stay
+  visible. Never normalize cross-system stacked bars to `0–100%` shares when
+  total magnitude is part of the empirical fact.
 - **Typography hierarchy, casing and self-contained legends.** Keep a clear
   three-level font-size hierarchy with breathing room around annotations so
   labels never collide with spines or adjacent panels. Keep generic module and
@@ -126,7 +133,9 @@ panel):
 
 A figure is not done until:
 
-- the claim and the data match;
+- the claim and the data match, and cross-system resource or cost comparisons
+  preserve absolute scale rather than hiding magnitude gaps behind `0–100%`
+  share normalization;
 - fonts, line widths, marker sizes and colors are legible at final paper size;
 - sibling panels in multi-panel figures share equal axes boxes, collinear
   titles and axis baselines, and zero label collisions across panels;
