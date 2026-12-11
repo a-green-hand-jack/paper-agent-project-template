@@ -17,7 +17,7 @@ concurrency:
   group: reference-validation-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# Three tiers (DEV.md, "Reference audits"):
+# Three tiers (.agents/memory/shared/paper-references/reference-integrity.md, "Audit tiers"):
 # - references, on every pull request and push: the offline gates, and the
 #   online audits of only the entries new or changed against the base or
 #   their ledger fingerprint. Required; usually seconds.
