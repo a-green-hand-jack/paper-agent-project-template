@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -431,6 +432,107 @@ class ReferenceIntegrityTests(unittest.TestCase):
             release = run_checker(root, "release")
             self.assertNotEqual(release.returncode, 0)
             self.assertIn("lacks Human confirmation for release", release.stdout)
+
+    def test_uncited_entries_are_grouped_separately_from_cited_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bib = (
+                "@article{cited_unverified, title={A}}\n"
+                "@article{uncited_a, title={B}}\n"
+                "@article{uncited_b, title={C}}\n"
+            )
+            records = [
+                reference("cited_unverified", status="unverified", review="pending"),
+                reference("uncited_a", status="unverified", review="pending"),
+                reference("uncited_b", status="unverified", review="pending"),
+            ]
+            usages = [{
+                "citation_key": "cited_unverified",
+                "manuscript_location": "paper/sections/02_intro.tex:1",
+                "classification": "background",
+                "human_review_state": "human-confirmed",
+            }]
+            fixture(root, bib, records, usages=usages)
+            write(root / "paper/sections/02_intro.tex", "See~\\cite{cited_unverified}.\n")
+            draft = run_checker(root, "draft")
+            self.assertEqual(draft.returncode, 0, draft.stdout + draft.stderr)
+            self.assertIn("WARN reference cited_unverified is unverified", draft.stdout)
+            self.assertIn("2 entries of paper/refs.bib are never cited (2 unverified/pending): uncited_a, uncited_b", draft.stdout)
+            self.assertNotIn("WARN reference uncited_a is unverified", draft.stdout)
+
+            release = run_checker(root, "release")
+            self.assertNotEqual(release.returncode, 0)
+            self.assertIn("ERROR reference cited_unverified remains unverified for release", release.stdout)
+            self.assertIn(
+                "ERROR 2 entries of paper/refs.bib are never cited and remain unverified/unreviewed for release: "
+                "uncited_a, uncited_b; remove them or cite and verify them",
+                release.stdout,
+            )
+            self.assertNotIn("reference uncited_a remains unverified", release.stdout)
+
+    def test_uncited_verified_entries_warn_without_failing_release(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cited_rec = reference("cited_ok", review="human-confirmed")
+            uncited_rec = reference("uncited_ok", review="agent-resolved")
+            fixture(
+                root,
+                "@article{cited_ok, title={A}}\n@article{uncited_ok, title={B}}\n",
+                [cited_rec, uncited_rec],
+                usages=[{
+                    "citation_key": "cited_ok",
+                    "manuscript_location": "paper/sections/02_intro.tex:1",
+                    "classification": "background",
+                    "human_review_state": "human-confirmed",
+                }],
+            )
+            write(root / "paper/sections/02_intro.tex", "See~\\cite{cited_ok}.\n")
+            release = run_checker(root, "release")
+            self.assertEqual(release.returncode, 0, release.stdout + release.stderr)
+            self.assertIn("WARN 1 verified entries of paper/refs.bib are never cited: uncited_ok", release.stdout)
+
+    def test_reviewed_mismatch_schema_and_freshness_in_integrity_check(self) -> None:
+        entry = "@article{accent, title={A}, author={M{\\\"u}ller, Ada}}\n"
+        fp = "sha256:" + hashlib.sha256(" ".join(entry.split()).encode("utf-8")).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rec = reference("accent", review="agent-resolved")
+            rec["verification"]["reviewed_mismatch"] = {
+                "status": "author_mismatch",
+                "fields": ["author"],
+                "rationale": "arXiv strips LaTeX umlaut; publisher PDF confirms Mueller/Müller.",
+                "bibtex_fingerprint": fp,
+            }
+            fixture(root, entry, [rec])
+            self.assertEqual(run_checker(root, "release").returncode, 0)
+
+            # Editing BibTeX invalidates the reviewed_mismatch fingerprint: warns in draft, blocks release.
+            write(
+                root / "paper/refs.bib",
+                "% REFERENCE_INTEGRITY_REQUIRED: .agents/references/ledger.json\n"
+                "@article{accent, title={AChanged}, author={M{\\\"u}ller, Ada}}\n",
+            )
+            draft = run_checker(root, "draft")
+            self.assertEqual(draft.returncode, 0, draft.stdout)
+            self.assertIn("reviewed_mismatch fingerprint is stale", draft.stdout)
+            release = run_checker(root, "release")
+            self.assertNotEqual(release.returncode, 0)
+            self.assertIn("reviewed_mismatch fingerprint is stale for release", release.stdout)
+
+        # hallucinated status requires human-confirmed, not agent-resolved.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rec = reference("accent", review="agent-resolved")
+            rec["verification"]["reviewed_mismatch"] = {
+                "status": "hallucinated",
+                "fields": [],
+                "rationale": "Exact arXiv PDF matches title and authors verbatim.",
+                "bibtex_fingerprint": fp,
+            }
+            fixture(root, entry, [rec])
+            res = run_checker(root, "draft")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("requires human-confirmed review", res.stdout)
 
 
 class ReferenceMetadataTests(unittest.TestCase):
@@ -1269,6 +1371,106 @@ with target.open('a') as report:
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             stored = json.loads((root / ".agents/references/ledger.json").read_text())["references"][0]
             self.assertNotIn("bibtex_fingerprint", stored["verification"])
+
+    def test_reviewed_mismatch_downgrades_exact_false_positive_and_fails_on_drift(self) -> None:
+        entry_a = "@article{accent, title={A}, author={M{\\\"u}ller, Ada}}\n"
+        entry_b = "@misc{chimeric, title={Exact arXiv Title}, author={Doe, Jane}}\n"
+        fp_a = "sha256:" + hashlib.sha256(" ".join(entry_a.split()).encode("utf-8")).hexdigest()
+        fp_b = "sha256:" + hashlib.sha256(" ".join(entry_b.split()).encode("utf-8")).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.add_lock(root)
+            rec_a = reference("accent", review="agent-resolved")
+            rec_a["verification"]["reviewed_mismatch"] = {
+                "status": "author_mismatch",
+                "fields": ["author"],
+                "rationale": "arXiv record drops diacritics; verified against PDF.",
+                "bibtex_fingerprint": fp_a,
+            }
+            rec_b = reference("chimeric", review="human-confirmed")
+            rec_b["verification"]["reviewed_mismatch"] = {
+                "status": "hallucinated",
+                "fields": [],
+                "rationale": "arXiv record matches title and authors verbatim.",
+                "fingerprint": fp_b,
+            }
+            fixture(root, entry_a + entry_b, [rec_a, rec_b])
+            runner = self.fake_checker(
+                root,
+                [
+                    self.checker_record("accent", "author_mismatch", ["author"], ["arxiv"]),
+                    self.checker_record("chimeric", "hallucinated", [], ["crossref"]),
+                ],
+                code=4,
+            )
+            result = subprocess.run(
+                [sys.executable, str(METADATA), "--root", str(root), "--uv", runner, "--record"],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("INFO reference metadata audit checks all 2 entries", result.stdout)
+            self.assertIn("INFO reference metadata progress: 2/2 entries checked", result.stdout)
+            self.assertIn("WARN reference_metadata accent: author_mismatch on author; reviewed_mismatch recorded", result.stdout)
+            self.assertIn("WARN reference_metadata chimeric: hallucinated; reviewed_mismatch recorded", result.stdout)
+            summary = json.loads((root / ".project/build/reference-integrity/run.json").read_text())
+            self.assertEqual(summary["outcome"], "passed")
+            self.assertEqual(summary["ledger_reviewed_mismatch_keys"], ["accent", "chimeric"])
+            stored = {
+                item["citation_key"]: item["verification"].get("bibtex_fingerprint")
+                for item in json.loads((root / ".agents/references/ledger.json").read_text())["references"]
+            }
+            self.assertEqual(stored["accent"], fp_a)
+            self.assertEqual(stored["chimeric"], fp_b)
+
+            # If the checker later reports an additional mismatched field, fail closed.
+            drifted_runner = self.fake_checker(
+                root,
+                [
+                    self.checker_record("accent", "author_mismatch", ["author", "year"], ["arxiv"]),
+                    self.checker_record("chimeric", "hallucinated", [], ["crossref"]),
+                ],
+                code=4,
+            )
+            drifted = self.run_metadata(root, drifted_runner)
+            self.assertEqual(drifted.returncode, 1, drifted.stdout + drifted.stderr)
+            drifted_summary = json.loads((root / ".project/build/reference-integrity/run.json").read_text())
+            self.assertEqual(drifted_summary["outcome"], "reference_problem")
+            self.assertEqual(drifted_summary["problematic_keys"], ["accent"])
+
+    def test_mixed_bot_challenge_and_positive_problem_separates_provider_transient_entries(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.add_lock(root)
+            fixture(
+                root,
+                "@inproceedings{transient_entry, title={A}}\n@inproceedings{real_mismatch, title={B}}\n",
+                [reference("transient_entry"), reference("real_mismatch")],
+            )
+            runner = self.fake_checker(
+                root,
+                [
+                    {
+                        "key": "transient_entry",
+                        "status": "not_found",
+                        "abstained": True,
+                        "coverage_incomplete": False,
+                        "mismatched_fields": [],
+                        "api_sources": [],
+                        "errors": [],
+                    },
+                    self.checker_record("real_mismatch", "venue_mismatch", ["venue"], ["crossref"]),
+                ],
+                self.DBLP_CHALLENGE,
+                code=4,
+            )
+            result = self.run_metadata(root, runner)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("provider_transient: 1 entries left unverified under dblp (not metadata errors): transient_entry", result.stdout)
+            self.assertIn("ERROR reference_metadata real_mismatch: venue_mismatch (mismatched_fields: venue)", result.stdout)
+            summary = json.loads((root / ".project/build/reference-integrity/run.json").read_text())
+            self.assertEqual(summary["outcome"], "reference_problem")
+            self.assertEqual(summary["provider_transient_keys"], ["transient_entry"])
+            self.assertEqual(summary["problematic_keys"], ["real_mismatch"])
 
 class BibtexFormatTests(unittest.TestCase):
     def run_format(self, root: Path, uv: str) -> subprocess.CompletedProcess[str]:

@@ -34,7 +34,11 @@ THROTTLED_SERVICE_PATTERNS = (
 LOG_LEVEL_RE = re.compile(r"^(DEBUG|INFO|WARNING|ERROR|CRITICAL): ")
 HTTP_RESPONSE_PREFIX = "INFO: HTTP Request: "
 BOT_CHALLENGE_PATTERNS = {
-    "dblp": re.compile(r'^INFO: HTTP Request: [A-Z]+ https://(?:[\w-]+\.)*dblp\.org/\S* "HTTP/[\d.]+ 202\b'),
+    "dblp": re.compile(r'^INFO: HTTP Request: [A-Z]+ https://(?:[\w-]+\.)*dblp\.(?:org|uni-trier\.de)/\S* "HTTP/[\d.]+ 202\b'),
+    "semanticscholar": re.compile(r'^INFO: HTTP Request: [A-Z]+ https://(?:[\w-]+\.)*semanticscholar\.org/\S* "HTTP/[\d.]+ 202\b'),
+    "crossref": re.compile(r'^INFO: HTTP Request: [A-Z]+ https://(?:[\w-]+\.)*crossref\.org/\S* "HTTP/[\d.]+ 202\b'),
+    "openreview": re.compile(r'^INFO: HTTP Request: [A-Z]+ https://(?:[\w-]+\.)*openreview\.net/\S* "HTTP/[\d.]+ 202\b'),
+    "arxiv": re.compile(r'^INFO: HTTP Request: [A-Z]+ https://(?:[\w-]+\.)*arxiv\.org/\S* "HTTP/[\d.]+ 202\b'),
 }
 # A reviewed OpenReview identity may differ from the checker only in what the
 # locked checker cannot read from OpenReview: a year missing from the record,
@@ -187,6 +191,70 @@ def openreview_residual(record: dict[str, Any], reviewed: set[str]) -> bool:
     )
 
 
+def reviewed_mismatches(
+    integrity: ModuleType, root: Path, policy: dict[str, Any], entries: dict[str, str]
+) -> dict[str, dict[str, Any]]:
+    """Controlled ledger exemptions for reviewed false positives of the locked
+    checker, bound to the exact BibTeX fingerprint, checker status and fields."""
+    ledger_path = integrity.project_path(root, policy["ledger"], "ledger")
+    if not ledger_path.is_file():
+        return {}
+    approved: dict[str, dict[str, Any]] = {}
+    for record in integrity.load_ledger(ledger_path)["references"]:
+        if not isinstance(record, dict) or record.get("status") != "verified":
+            continue
+        key = record.get("citation_key")
+        if not integrity.nonempty(key) or key not in entries:
+            continue
+        review_state = (record.get("human_review") or {}).get("state")
+        rm = (record.get("verification") or {}).get("reviewed_mismatch")
+        if not isinstance(rm, dict):
+            continue
+        rm_status = rm.get("status")
+        rm_fields = rm.get("fields")
+        rm_rationale = rm.get("rationale")
+        rm_fp = rm.get("bibtex_fingerprint") if rm.get("bibtex_fingerprint") is not None else rm.get("fingerprint")
+        if not integrity.nonempty(rm_status) or not integrity.nonempty(rm_rationale):
+            continue
+        if not isinstance(rm_fields, list) or not all(integrity.nonempty(item) for item in rm_fields):
+            continue
+        status_norm = rm_status.strip().lower()
+        if status_norm == "verified" or any(
+            token in status_norm for token in ("api_error", "timeout", "rate_limit", "infrastructure")
+        ):
+            continue
+        if "hallucinat" in status_norm:
+            if review_state != "human-confirmed":
+                continue
+        elif review_state not in {"agent-resolved", "human-confirmed"}:
+            continue
+        if rm_fp != integrity.bibtex_fingerprint(entries[key]):
+            continue
+        approved[key] = {
+            "status": status_norm,
+            "fields": {item.strip() for item in rm_fields},
+            "rationale": rm_rationale.strip(),
+        }
+    return approved
+
+
+def reviewed_mismatch_residual(
+    record: dict[str, Any], mismatches: dict[str, dict[str, Any]]
+) -> dict[str, Any] | None:
+    spec = mismatches.get(record["key"])
+    if spec is None:
+        return None
+    fields = {str(item).strip() for item in (record.get("mismatched_fields") or [])}
+    if (
+        str(record.get("status") or "").strip().lower() == spec["status"]
+        and fields == spec["fields"]
+        and not record.get("errors")
+        and record.get("coverage_incomplete") is False
+    ):
+        return spec
+    return None
+
+
 def rate_limited(result: subprocess.CompletedProcess[str], records: list[dict[str, Any]]) -> bool:
     diagnostics = f"{result.stdout}\n{result.stderr}".lower()
     if any(token in diagnostics for token in RATE_LIMIT_TOKENS):
@@ -262,17 +330,23 @@ def record_fingerprints(
     records: list[dict[str, Any]],
     entries: dict[str, str],
     reviewed: set[str],
+    mismatches: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     """Write into the ledger the fingerprint of each entry this run verified,
     and drop it from each entry with a positive problem, so that the per-PR
     tier queries an entry again only once it changes."""
     ledger_path = integrity.project_path(root, policy["ledger"], "ledger")
     if not ledger_path.is_file():
-        print("WARN reference metadata audit: no ledger to record fingerprints in")
+        print("WARN reference metadata audit: no ledger to record fingerprints in", flush=True)
         return
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    approved = mismatches or {}
     verdicts = {
-        record["key"]: "passed" if openreview_residual(record, reviewed) else classify_records([record])
+        record["key"]: (
+            "passed"
+            if openreview_residual(record, reviewed) or reviewed_mismatch_residual(record, approved) is not None
+            else classify_records([record])
+        )
         for record in records
     }
     written = dropped = 0
@@ -289,7 +363,7 @@ def record_fingerprints(
             dropped += 1
     if written or dropped:
         ledger_path.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"OK reference metadata audit recorded {written} fingerprints and dropped {dropped} in the ledger")
+    print(f"OK reference metadata audit recorded {written} fingerprints and dropped {dropped} in the ledger", flush=True)
 
 
 def finished_records(path: Path, bibliography_keys: set[str]) -> list[dict[str, Any]]:
@@ -317,6 +391,7 @@ def report_unfinished(
     report: Path,
     bibliography_keys: set[str],
     reviewed: set[str],
+    mismatches: dict[str, dict[str, Any]],
     timeout: int,
     attempt: int,
     stdout: str,
@@ -329,7 +404,12 @@ def report_unfinished(
     A positive problem among the finished entries still fails as one."""
     finished = finished_records(report, bibliography_keys)
     unfinished = sorted(bibliography_keys - {record["key"] for record in finished})
-    residual = [record for record in finished if openreview_residual(record, reviewed)]
+    residual_openreview = [record for record in finished if openreview_residual(record, reviewed)]
+    residual_reviewed = [
+        record for record in finished
+        if record not in residual_openreview and reviewed_mismatch_residual(record, mismatches) is not None
+    ]
+    residual = residual_openreview + residual_reviewed
     checked = classify_records([record for record in finished if record not in residual]) if finished else "none"
     outcome = "reference_problem" if checked == "reference_problem" else "incomplete"
     write_summary(
@@ -345,19 +425,21 @@ def report_unfinished(
         bot_challenged_services=sorted(challenged),
         skipped_services=skipped,
         scope=scope,
-        ledger_reviewed_openreview_keys=sorted(record["key"] for record in residual),
+        ledger_reviewed_openreview_keys=sorted(record["key"] for record in residual_openreview),
+        ledger_reviewed_mismatch_keys=sorted(record["key"] for record in residual_reviewed),
     )
     if stdout:
-        print(stdout, end="")
+        print(stdout, end="", flush=True)
     if stderr:
-        print(stderr, end="", file=sys.stderr)
+        print(stderr, end="", file=sys.stderr, flush=True)
     for record in finished:
         if record not in residual and classify_records([record]) == "reference_problem":
-            print(f"ERROR reference_metadata {record['key']}: {record['status']}")
+            print(f"ERROR reference_metadata {record['key']}: {record['status']}", flush=True)
     print(
         f"ERROR reference metadata audit reached its {timeout}s cap"
         f" with {len(finished)} of {len(bibliography_keys)} entries checked ({checked});"
-        f" unfinished: {', '.join(unfinished) or 'none'}. The kept cache lets the next run continue."
+        f" unfinished: {', '.join(unfinished) or 'none'}. The kept cache lets the next run continue.",
+        flush=True,
     )
     return 1 if outcome == "reference_problem" else 2
 
@@ -411,28 +493,38 @@ def main() -> int:
         if args.scope == "changed":
             selected, base_problem = integrity.changed_entries(root, policy, text, args.base)
             if base_problem:
-                print(f"WARN reference metadata audit: {base_problem}")
+                print(f"WARN reference metadata audit: {base_problem}", flush=True)
     except Exception as exc:
         write_summary(summary, outcome="local_validation_failed", detail=str(exc), attempts=0)
-        print(f"ERROR reference metadata audit could not read bibliography: {exc}")
+        print(f"ERROR reference metadata audit could not read bibliography: {exc}", flush=True)
         return 1
     if not entries:
         write_summary(summary, outcome="skipped", detail="bibliography has no entries", attempts=0, scope=args.scope)
-        print("SKIP reference_metadata bibliography has no entries")
+        print("SKIP reference_metadata bibliography has no entries", flush=True)
         return 0
     if not selected:
         write_summary(summary, outcome="skipped", detail="no entry is new or changed", attempts=0, scope=args.scope,
                       selected_keys=[], entries=len(entries))
-        print(f"SKIP reference_metadata none of {len(entries)} entries is new or changed; no provider queried")
+        print(f"SKIP reference_metadata none of {len(entries)} entries is new or changed; no provider queried", flush=True)
         return 0
+    mismatches = reviewed_mismatches(integrity, root, policy, entries)
     bibliography_keys = set(selected)
     audited = bibliography
     if args.scope == "changed":
-        print(f"INFO reference metadata audit checks {len(selected)} of {len(entries)} entries, new or changed:"
-              f" {', '.join(selected)}")
+        print(
+            f"INFO reference metadata audit checks {len(selected)} of {len(entries)} entries, new or changed:"
+            f" {', '.join(selected)}",
+            flush=True,
+        )
         audited = output / "selected.bib"
         audited.parent.mkdir(parents=True, exist_ok=True)
         audited.write_text("\n".join(entries[key] for key in selected) + "\n", encoding="utf-8")
+    else:
+        print(
+            f"INFO reference metadata audit checks all {len(selected)} entries"
+            f" (workers={max(1, args.workers)}, rate_limit={max(1, args.rate_limit)}/min)",
+            flush=True,
+        )
 
     try:
         load_script(root, "reference_env.py", "paper_reference_env").load_reference_env(root)
@@ -486,8 +578,11 @@ def main() -> int:
 
     skipped = ["openalex"] if bounded.skip_keyless_openalex(cache / "metadata.db", environment, args.timeout + 3600) else []
     if skipped:
-        print("WARN reference metadata audit skips OpenAlex without OPENALEX_API_KEY: its keyless daily budget"
-              " does not cover a bibliography, and the checker then waits out a Retry-After of hours")
+        print(
+            "WARN reference metadata audit skips OpenAlex without OPENALEX_API_KEY: its keyless daily budget"
+            " does not cover a bibliography, and the checker then waits out a Retry-After of hours",
+            flush=True,
+        )
     # The cap bounds the whole run, retries included.
     attempts = max(1, min(args.attempts, 3))
     deadline = time.monotonic() + max(1, args.timeout)
@@ -498,44 +593,98 @@ def main() -> int:
         remaining = deadline - time.monotonic()
         if remaining < 1:
             break
-        bounded_result = bounded.run_bounded(command, cwd=root, env=environment, timeout=remaining)
+        attempt_started = time.monotonic()
+        seen_keys: set[str] = set()
+
+        def report_progress() -> None:
+            current = finished_records(report, bibliography_keys)
+            new_keys = [record["key"] for record in current if record["key"] not in seen_keys]
+            if not new_keys:
+                return
+            seen_keys.update(new_keys)
+            elapsed = time.monotonic() - attempt_started
+            preview = ", ".join(new_keys[:5]) + ("..." if len(new_keys) > 5 else "")
+            print(
+                f"INFO reference metadata progress: {len(seen_keys)}/{len(selected)} entries checked"
+                f" ({elapsed:.1f}s; +{len(new_keys)}: {preview})",
+                flush=True,
+            )
+
+        bounded_result = bounded.run_bounded(
+            command, cwd=root, env=environment, timeout=remaining, on_tick=report_progress, tick_interval=2.0
+        )
         bounded.scrub_cache(cache, bounded.credential_values(environment))
         stderr, challenged = split_checker_log(bounded_result.stderr)
         if args.record:
-            record_fingerprints(integrity, root, policy, finished_records(report, bibliography_keys), entries, reviewed)
+            record_fingerprints(
+                integrity, root, policy, finished_records(report, bibliography_keys), entries, reviewed, mismatches
+            )
         if bounded_result.timed_out:
             return report_unfinished(
-                summary, report, bibliography_keys, reviewed, args.timeout, attempt,
+                summary, report, bibliography_keys, reviewed, mismatches, args.timeout, attempt,
                 bounded_result.stdout, stderr, challenged, skipped, args.scope,
             )
         result = subprocess.CompletedProcess(command, bounded_result.returncode, bounded_result.stdout, stderr)
         records = read_jsonl(report)
         if records is not None:
             validation_error = validate_records(records, bibliography_keys)
-            residual = [] if validation_error else [record for record in records if openreview_residual(record, reviewed)]
-            outcome = "infrastructure_error" if validation_error else classify_records(
-                [record for record in records if record not in residual]
-            )
+            residual_openreview = [] if validation_error else [
+                record for record in records if openreview_residual(record, reviewed)
+            ]
+            residual_reviewed = [] if validation_error else [
+                (record, spec)
+                for record in records
+                if record not in residual_openreview
+                and (spec := reviewed_mismatch_residual(record, mismatches)) is not None
+            ]
+            residual_records = residual_openreview + [record for record, _ in residual_reviewed]
+            non_residual = [record for record in records if record not in residual_records]
+            outcome = "infrastructure_error" if validation_error else classify_records(non_residual)
             throttled = not validation_error and rate_limited(result, records)
             services = set() if validation_error else throttled_services(result, records)
             if throttled and outcome == "unverified":
                 outcome = "rate_limited"
             elif challenged and outcome == "unverified":
                 outcome = "provider_unavailable"
-            elif outcome == "infrastructure_error" and only_transient_provider_infrastructure(records):
+            elif outcome == "infrastructure_error" and only_transient_provider_infrastructure(non_residual):
                 outcome = (
                     "rate_limited"
-                    if throttled and only_rate_limit_infrastructure(records, services)
+                    if throttled and only_rate_limit_infrastructure(non_residual, services)
                     else "provider_unavailable"
                 )
             # Strict mode exits 4 for the residual records reported below.
-            if outcome == "passed" and result.returncode not in ({0, 4} if residual else {0}):
+            if outcome == "passed" and result.returncode not in ({0, 4} if residual_records else {0}):
                 outcome = "infrastructure_error"
-            # Entries a provider failure left open: named, never failed.
+
+            if attempt < attempts and outcome in {"rate_limited", "provider_unavailable"}:
+                left = deadline - time.monotonic()
+                if left >= 2.0:
+                    backoff = min(5.0 * attempt, left - 1.0)
+                    print(
+                        f"WARN reference metadata audit hit transient provider state ({outcome}) on attempt "
+                        f"{attempt}/{attempts}; retrying in {backoff:.1f}s with kept cache",
+                        flush=True,
+                    )
+                    time.sleep(backoff)
+                    continue
+
+            provider_transient_keys = [] if validation_error else sorted(
+                record["key"]
+                for record in non_residual
+                if (
+                    classify_records([record]) == "infrastructure_error"
+                    and only_transient_provider_infrastructure([record])
+                )
+                or ((throttled or bool(challenged)) and classify_records([record]) == "unverified")
+            )
+            problematic_records = [] if validation_error else [
+                record for record in non_residual if classify_records([record]) == "reference_problem"
+            ]
+            # Entries a provider failure left open: named, never failed, even when
+            # another entry in the same run had a positive problem.
             unfinished = [] if validation_error else sorted(
-                record["key"] for record in records
-                if classify_records([record]) == "infrastructure_error"
-                or (outcome in {"rate_limited", "provider_unavailable"} and classify_records([record]) == "unverified")
+                {record["key"] for record in non_residual if classify_records([record]) == "infrastructure_error"}
+                | set(provider_transient_keys)
             )
             write_summary(
                 summary,
@@ -550,39 +699,70 @@ def main() -> int:
                 skipped_services=skipped,
                 scope=args.scope,
                 unfinished_keys=unfinished,
-                ledger_reviewed_openreview_keys=sorted(record["key"] for record in residual),
+                provider_transient_keys=provider_transient_keys,
+                problematic_keys=sorted(record["key"] for record in problematic_records),
+                ledger_reviewed_openreview_keys=sorted(record["key"] for record in residual_openreview),
+                ledger_reviewed_mismatch_keys=sorted(record["key"] for record, _ in residual_reviewed),
             )
             if result.stdout:
-                print(result.stdout, end="")
+                print(result.stdout, end="", flush=True)
             if result.stderr:
-                print(result.stderr, end="", file=sys.stderr)
+                print(result.stderr, end="", file=sys.stderr, flush=True)
             if unfinished:
-                print(f"WARN reference metadata audit could not finish {len(unfinished)} entries for provider reasons:"
-                      f" {', '.join(unfinished)}")
+                print(
+                    f"WARN reference metadata audit could not finish {len(unfinished)} entries for provider reasons:"
+                    f" {', '.join(unfinished)}",
+                    flush=True,
+                )
+            if provider_transient_keys:
+                transient_sources = ", ".join(sorted(challenged | services)) or "transient provider timeout/network"
+                print(
+                    f"WARN reference metadata provider_transient: {len(provider_transient_keys)} entries left "
+                    f"unverified under {transient_sources} (not metadata errors): {', '.join(provider_transient_keys)}",
+                    flush=True,
+                )
             for service in sorted(challenged):
-                print(f"WARN reference metadata service {service} answered with a bot challenge (HTTP 202); its silence is not a miss")
-            for record in residual:
+                print(
+                    f"WARN reference metadata service {service} answered with a bot challenge (HTTP 202); its silence is not a miss",
+                    flush=True,
+                )
+            for record in residual_openreview:
                 print(
                     f"WARN reference_metadata {record['key']}: {record['status']} on "
                     f"{', '.join(sorted(record['mismatched_fields']))} against OpenReview; "
-                    "the ledger records a reviewed OpenReview identity, so this is reported, not failed"
+                    "the ledger records a reviewed OpenReview identity, so this is reported, not failed",
+                    flush=True,
                 )
+            for record, spec in residual_reviewed:
+                fields_note = f" on {', '.join(sorted(spec['fields']))}" if spec["fields"] else ""
+                print(
+                    f"WARN reference_metadata {record['key']}: {record['status']}{fields_note}; "
+                    f"reviewed_mismatch recorded in ledger ({spec['rationale']}), so this is reported, not failed",
+                    flush=True,
+                )
+            for record in problematic_records:
+                fields = sorted(record.get("mismatched_fields") or [])
+                fields_note = f" (mismatched_fields: {', '.join(fields)})" if fields else ""
+                print(f"ERROR reference_metadata {record['key']}: {record['status']}{fields_note}", flush=True)
             if outcome == "passed":
-                print("OK reference_metadata identity audit passed; claim support not approved")
+                print("OK reference_metadata identity audit passed; claim support not approved", flush=True)
                 return 0
             if outcome == "rate_limited":
-                print("WARN reference metadata audit was rate-limited; evidence retained and CI not blocked")
+                print("WARN reference metadata audit was rate-limited; evidence retained and CI not blocked", flush=True)
                 return 0
             if outcome == "provider_unavailable":
-                print("WARN reference metadata provider was unavailable; evidence retained and CI not blocked")
+                print("WARN reference metadata provider was unavailable; evidence retained and CI not blocked", flush=True)
                 return 0
             if outcome == "unverified":
-                print("ERROR reference metadata audit is unverified; this is not evidence of fabrication")
+                print("ERROR reference metadata audit is unverified; this is not evidence of fabrication", flush=True)
             elif outcome == "infrastructure_error":
-                print(f"ERROR reference metadata infrastructure incomplete: {validation_error or 'checker status/output mismatch'}")
+                print(
+                    f"ERROR reference metadata infrastructure incomplete: {validation_error or 'checker status/output mismatch'}",
+                    flush=True,
+                )
                 return 2
             else:
-                print("ERROR reference metadata audit found a positive problem; see generated JSONL")
+                print("ERROR reference metadata audit found a positive problem; see generated JSONL", flush=True)
             return 1
         last_detail = (
             f"metadata checker returned {result.returncode} without a valid JSONL report; "
