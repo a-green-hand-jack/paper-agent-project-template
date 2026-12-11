@@ -9,16 +9,18 @@ applies_to: .github/workflows/paper-check.yml and release-PR CI
 
 ## Decision
 
-The `check` and `paper-only` jobs keep a bounded Ubuntu package-mirror DNS
-preflight (3 minutes) and a bounded TeX install step (18 minutes), with apt
-connection timeouts and limited retries. A transient GitHub-hosted runner
-DNS/network failure fails in minutes with a clear message instead of consuming
-the job timeout.
+The `check` job in `.github/workflows/paper-check.yml` (which since v0.13.0
+caches downloaded TeX apt archives and runs the standalone `paper/` build
+alongside `make check`) keeps a bounded Ubuntu package-mirror DNS preflight
+(3 minutes) and a bounded TeX install step (18 minutes), with apt connection
+timeouts and limited retries. A transient GitHub-hosted runner DNS/network
+failure fails in minutes with a clear message instead of consuming the job
+timeout.
 
 A runner DNS failure is infrastructure, not a code failure. Rerun the failed
-jobs after reading the install log; do not bypass the required checks. The four
-required checks remain the gate for `main`, and local `make check` remains the
-code gate.
+job after reading the install log; do not bypass the checks. The workflow
+checks (`check`, `references`, `template`) verify `main` and `dev`, and local
+`make check` remains the code gate.
 
 ## Why
 

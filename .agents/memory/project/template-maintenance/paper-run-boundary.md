@@ -10,7 +10,7 @@ applies_to: this template repository and the paper-run project that consumes its
 ## Decision
 
 1. **This template provides** the paper repository layout (`paper/`, the
-   records in `.agents/memory/`, `PAPER.md`), the builds and their checks, the
+   records in `.agents/memory/`, `README.md`), the builds and their checks, the
    reference-integrity tools, the paper skills, and the release and upgrade
    conventions. Its principle: never invent facts, results, contributions,
    citations or Human approval, and keep unresolved and negative evidence

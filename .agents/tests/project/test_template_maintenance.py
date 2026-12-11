@@ -39,7 +39,7 @@ class BuildEntryTests(unittest.TestCase):
 
 class AuthorCommentTests(unittest.TestCase):
     def test_a_comment_may_be_written_in_chinese(self) -> None:
-        """Authors write Chinese comments (#256). `\ifPaperNotes` is true in the
+        r"""Authors write Chinese comments (#256). `\ifPaperNotes` is true in the
         main build only, so CJKutf8 is loaded there and never in the submission
         or blind build."""
         text = (ROOT / "paper/style/author-comments.sty").read_text(encoding="utf-8")
